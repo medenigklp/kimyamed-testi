@@ -172,8 +172,10 @@
      Öğretmen kendi cihazında öğretmen bağlantısını (…#ogretmen=anahtar) bir kez açar ya da Ayarlar → Öğretmen girişi'ne
      anahtarı yazar: o cihazda bütün sesler açılır, öğrenci seslerini değiştirebilir. Öğrenci sesleri ses servisinde
      saklanır (sesli/ses-servisi.js → /ayar); servise ulaşılamazsa sesli/bulut.json'daki "ogrenci" kullanılır.
-     Kodda anahtarın kendisi yok, yalnız SHA-256 özeti var. */
-  var OGRETMEN_OZET = 'eeb6c158a4aba2056a2d4768c8d5e11a326cd6cc2631b0a14d5d90d08eb1435c';
+     Kodda anahtarın kendisi yok, yalnız SHA-256 özeti var. Anahtar değişince bu özet ve ses servisindeki OGRETMEN_OZET
+     (Cloudflare → Variables and Secrets) birlikte değişir; eski anahtarı saklayan cihazlar kendiliğinden çıkış yapar.
+     Anahtar uzun ve rastgeledir (100 bit): özet herkese açık olsa da anahtar ondan bulunamaz. */
+  var OGRETMEN_OZET = '0b793840e2f0b849225962d374d1e38d3b0b468cbfb163d959d49451b3ffd9c9';
   var Izin = {
     ogrenci: { k: 'tr-TR-Chirp3-HD-Kore', e: 'tr-TR-Chirp3-HD-Charon' },
     anahtar: function () { return depo.al('ogrAnahtar', '') || ''; },
@@ -215,7 +217,7 @@
         return true;
       });
     },
-    cik: function () { depo.yaz('ogrAnahtar', ''); Oynatici.hepsi.forEach(function (o) { o.izinUygula(); o.sesListesi(); o.gorunumUygula(); }); },
+    cik: function () { Izin.girisSonuc = ''; depo.yaz('ogrAnahtar', ''); Oynatici.hepsi.forEach(function (o) { o.izinUygula(); o.sesListesi(); o.gorunumUygula(); }); },
     kaydet: function (o) { // öğrenci seslerini ses servisine yaz → 'tamam' | 'eski' | 'red' | 'ag'
       var self = this, u = this.servis('/ayar');
       if (!u || !window.fetch) return Promise.resolve('ag');
@@ -236,6 +238,17 @@
     var h = location.hash.replace(m[0], m[1] === '#' ? '#' : '').replace(/^#&/, '#');
     try { history.replaceState(null, '', location.pathname + location.search + (h === '#' ? '' : h)); } catch (e) {}
     Izin.gir(m[2]).then(function (ok) { Izin.girisSonuc = ok ? 'tamam' : 'yanlis'; Oynatici.hepsi.forEach(function (o) { o.izinUygula(); }); });
+  })();
+  // Öğretmen anahtarı değiştiyse bu cihazdaki eski anahtar silinir (ses servisi onu artık kabul etmez); yeni anahtarla giriş istenir.
+  (function () {
+    var a = Izin.anahtar();
+    if (!a) return;
+    Izin.ozetle(a).then(function (h) {
+      if (!h || h === OGRETMEN_OZET || Izin.anahtar() !== a) return;
+      depo.yaz('ogrAnahtar', '');
+      if (!Izin.girisSonuc) Izin.girisSonuc = 'degisti';
+      Oynatici.hepsi.forEach(function (o) { o.izinUygula(); o.sesListesi(); o.gorunumUygula(); });
+    });
   })();
 
   /* ================= karşılıklı anlatım: kadın ve erkek öğretmen sırayla anlatır ================= */
@@ -2590,6 +2603,7 @@
     if (!og) r.ogrSesNot.textContent = ayar.ikili ? 'Elif Hoca ve Kerem Hoca öğretmeninin seçtiği seslerle anlatır.' : 'Kadın ya da erkek sesi seçebilirsin; sesler öğretmeninin seçtiği doğal seslerdir.';
     if (og) this.ogrKartDoldur();
     else if (Izin.girisSonuc === 'yanlis') { r.ogrGirisForm.hidden = false; r.ogrGirisNot.hidden = false; r.ogrGirisNot.textContent = 'Öğretmen bağlantısındaki anahtar geçersiz.'; }
+    else if (Izin.girisSonuc === 'degisti') { r.ogrGirisForm.hidden = false; r.ogrGirisNot.hidden = false; r.ogrGirisNot.textContent = 'Öğretmen anahtarı değişti; yeni anahtarla giriş yap.'; }
     var ogt = og; r.tekSes.hidden = ayar.ikili || !ogt; r.ikiliSes.hidden = !ayar.ikili || !ogt;
     this.benimGuncelle();
   };
