@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yazılı oluşturucu · kimyamed</title>
+<link rel="icon" href="../logo.png">
+<link rel="stylesheet" href="hafta.css">
+<style>
+body{background:#EDE7E1}
+.kap{max-width:980px;margin:0 auto;padding:16px 14px 60px}
+.form-kart{background:var(--beyaz);border:1px solid var(--cizgi);border-radius:var(--r);box-shadow:var(--golge);padding:18px}
+.form-kart h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.03em;margin:0 0 4px}
+.form-kart>p{color:var(--gri);margin:0 0 16px}
+.izgara{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.alan label{display:block;font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gri);margin-bottom:5px}
+.alan input,.alan select{width:100%;font:inherit;font-weight:600;padding:10px 12px;border:1px solid var(--cizgi);border-radius:12px;background:#fff;color:var(--murekkep)}
+.zorluk{display:flex;gap:8px}
+.zorluk div{flex:1;border:1px solid var(--cizgi);border-radius:12px;padding:6px 8px;text-align:center}
+.zorluk small{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.zorluk .k small{color:var(--yesil)}.zorluk .o small{color:#9A5B00}.zorluk .z small{color:#B02E10}
+.zorluk input{width:100%;border:0;text-align:center;font-weight:800;font-size:20px;padding:2px;background:transparent}
+.konular{max-height:260px;overflow:auto;border:1px solid var(--cizgi);border-radius:12px;padding:6px 10px;background:var(--kagit)}
+.konular label{display:flex;gap:10px;align-items:flex-start;padding:6px 2px;font-size:14.5px;border-bottom:1px solid var(--cizgi);cursor:pointer}
+.konular label:last-child{border-bottom:0}
+.konular input{margin-top:4px;accent-color:var(--turuncu);width:17px;height:17px;flex:none}
+.konular .hn{flex:none;font-weight:800;color:var(--turuncu);min-width:52px}
+.uyari{font-size:14px;color:#B02E10;margin:10px 0 0;min-height:1.2em}
+.islem{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+/* kâğıt */
+.kagit-sayfa{width:210mm;max-width:calc(100vw - 16px);margin:18px auto;background:#fff;box-shadow:0 10px 40px rgba(20,17,15,.12);padding:14mm 15mm 16mm;font-family:"Times New Roman",Georgia,serif;color:#000;font-size:12pt;line-height:1.45}
+.antet{text-align:center;font-weight:700;line-height:1.35;margin-bottom:8px}
+.antet .okul{font-size:13pt}
+.ogrenci-bilgi{display:grid;grid-template-columns:2fr 1.2fr 1fr .8fr;gap:10px;font-size:11pt;margin:10px 0 6px;border-top:1.5px solid #000;border-bottom:1.5px solid #000;padding:7px 0}
+.ogrenci-bilgi span{display:flex;align-items:flex-end;gap:6px;white-space:nowrap}
+.ogrenci-bilgi span::after{content:"";flex:1;border-bottom:1px dotted #555;margin-bottom:4px;min-width:20px}
+.ys .form,.ys .blokform{border:0;background:transparent;font-family:inherit;padding:0;font-size:inherit;white-space:nowrap}
+.ys .blokform{display:block;text-align:center;margin:6px 0}
+.yonerge{font-size:10.5pt;font-style:italic;margin:6px 0 12px}
+.ys{break-inside:avoid;page-break-inside:avoid;margin:0 0 4mm}
+.ys-bas{display:flex;gap:8px;align-items:baseline}
+.ys-no{font-weight:700;flex:none}
+.ys-puan{margin-left:auto;font-weight:700;white-space:nowrap;font-size:11pt}
+.ys .govde{padding:0}
+.ys .metin{font-weight:400;margin:0 0 4px}
+.ys .oncul{list-style:none;padding-left:0;margin:4px 0 0;color:#000;font-size:12pt}
+.ys .oncul li{padding-left:24px;text-indent:-24px;margin:3px 0}
+.ys .veri{color:#000;font-size:11.5pt}
+.ys .seviye,.ys .ust-serit{display:none}
+.ys table{border-collapse:collapse;width:auto;min-width:0;font-size:11pt}
+.ys th,.ys td{border:1px solid #444;padding:4px 7px}
+.ys svg{max-width:100%;height:auto}
+.ys figure{margin:6px 0;border:0;padding:0}
+.ys .kart{border:0;padding:0;background:transparent;margin:6px 0}
+.cevap-alani-k{height:32mm}.cevap-alani-o{height:46mm}.cevap-alani-z{height:60mm}
+.imza{text-align:right;margin-top:8mm;font-size:11pt}
+.anahtar-sayfa h2{text-align:center;font-size:14pt;margin:0 0 10px;letter-spacing:.04em}
+.an{break-inside:avoid;border-bottom:1px solid #ccc;padding:6px 0 8px;font-size:11pt}
+.an .ys-bas{margin-bottom:4px}
+.an ol{margin:4px 0 0 18px;padding:0}
+.an .cevap{background:transparent;border:0;padding:0;margin:4px 0 0;font-weight:700}
+.an .dagilim{font-size:10.5pt;color:#333;margin-top:3px}
+@media print{
+  @page{size:A4;margin:13mm 15mm 14mm}
+  body{background:#fff}
+  .ust,.form-kart,.yazdir-gizle{display:none!important}
+  .kap{padding:0;max-width:none}
+  .kagit-sayfa{width:auto;margin:0;padding:0;box-shadow:none;max-width:none;page-break-after:always;break-after:page}
+  .kagit-sayfa:last-child{page-break-after:auto;break-after:auto}
+}
+@media (max-width:760px){.kagit-sayfa{padding:8mm 6mm}.ogrenci-bilgi{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="ust">
+  <div class="ust-ic">
+    <a class="marka" href="../konu/index.html"><img src="../logo.png" alt="" width="28" height="28"><span>kimya<b>med</b></span></a>
+    <span class="bolum-adi">Yazılı oluşturucu</span>
+    <a class="dg" id="geri" href="index.html" style="margin-left:auto;padding:8px 13px">‹ Haftalık dersler</a>
+  </div>
+</header>
+<div class="kap">
+  <section class="form-kart">
+    <h1>Yazılı mı lazım?</h1>
+    <p>Konuları, soru sayısını ve zorluk dengesini seç. Öğrenci kâğıdı ve puanlama anahtarı okulunun adıyla hazır çıksın.</p>
+    <div class="izgara">
+      <div class="alan"><label for="sinif">Sınıf</label><select id="sinif"><option value="9">9. sınıf</option><option value="10">10. sınıf</option><option value="11">11. sınıf</option></select></div>
+      <div class="alan"><label for="donem">Dönem</label><select id="donem"><option value="1">1. dönem</option><option value="2">2. dönem</option></select></div>
+      <div class="alan"><label for="sinav">Yazılı</label><select id="sinav"><option value="1">1. yazılı</option><option value="2">2. yazılı</option></select></div>
+      <div class="alan"><label for="sayi">Soru sayısı</label><input id="sayi" type="number" min="3" max="15" value="8"></div>
+    </div>
+    <div class="izgara" style="margin-top:12px">
+      <div class="alan" style="grid-column:1/-1"><label>Zorluk dengesi</label>
+        <div class="zorluk"><div class="k"><small>Kolay</small><input id="zk" type="number" min="0" max="15" value="2"></div><div class="o"><small>Orta</small><input id="zo" type="number" min="0" max="15" value="4"></div><div class="z"><small>Zor</small><input id="zz" type="number" min="0" max="15" value="2"></div></div>
+      </div>
+    </div>
+    <div class="alan" style="margin-top:12px"><label>Konular <span id="konuSay" style="text-transform:none;letter-spacing:0;font-weight:600"></span></label>
+      <div class="konular" id="konular"></div>
+      <div class="arac-cubugu"><button type="button" id="hepsi">Tümünü seç</button><button type="button" id="temizle">Temizle</button></div>
+    </div>
+    <div class="izgara" style="margin-top:8px">
+      <div class="alan"><label for="okul">Okul adı</label><input id="okul" placeholder="Örnek Anadolu Lisesi"></div>
+      <div class="alan"><label for="ogretmen">Öğretmen</label><input id="ogretmen" placeholder="Ad Soyad"></div>
+      <div class="alan"><label for="tarih">Tarih</label><input id="tarih" type="date"></div>
+      <div class="alan"><label for="sure">Süre (dk)</label><input id="sure" type="number" min="20" max="120" value="40"></div>
+    </div>
+    <p class="uyari" id="uyari" aria-live="polite"></p>
+    <div class="islem">
+      <button type="button" class="dg ana-dg" id="olustur">Yazılıyı oluştur</button>
+      <button type="button" class="dg" id="karistir" hidden>Soruları yenile</button>
+      <button type="button" class="dg koyu" id="yazdir" hidden>Yazdır / PDF kaydet</button>
+    </div>
+  </section>
+  <div id="cikti"></div>
+</div>
+<script src="veri/plan.js"></script>
+<script src="ortak.js"></script>
+<script>
+(function () {
+  'use strict';
+  var H = window.HAFTA, el = H.el, $ = function (id) { return document.getElementById(id); };
+  var s0 = H.parametre('s') || H.tercih.al('sinif', '10'), h0 = parseInt(H.parametre('h'), 10) || 0;
+  $('sinif').value = s0;
+  ['okul', 'ogretmen'].forEach(function (k) { $(k).value = H.tercih.al('yazili_' + k, ''); $(k).addEventListener('change', function () { H.tercih.yaz('yazili_' + k, $(k).value); }); });
+  $('geri').href = 'index.html?s=' + s0 + (h0 ? '&h=' + h0 : '');
+
+  // Dönem ve yazılıya göre önerilen hafta aralığı
+  function oneri() {
+    var d = +$('donem').value, y = +$('sinav').value;
+    var bas = d === 1 ? 1 : 19;
+    var bit = d === 1 ? (y === 1 ? 9 : 17) : (y === 1 ? 27 : 35);
+    if (h0) { if (d === 1 && h0 <= 17) bit = Math.min(bit, h0); if (d === 2 && h0 >= 19) bit = Math.min(bit, h0); }
+    return [bas, bit];
+  }
+  function konulariCiz() {
+    var s = $('sinif').value, sp = H.sinifPlan(s), kutu = $('konular'), ar = oneri();
+    kutu.innerHTML = '';
+    Object.keys(sp.haftalar).map(Number).sort(function (a, b) { return a - b; }).forEach(function (no) {
+      var p = sp.haftalar[no]; if (!p.kaynak) return;
+      var hf = H.haftaNo(no);
+      var cb = el('input', { type: 'checkbox', value: no });
+      cb.checked = no >= ar[0] && no <= ar[1];
+      cb.addEventListener('change', sayac);
+      kutu.appendChild(el('label', null, [cb, el('span', { class: 'hn' }, no + '. hafta'), el('span', null, p.konu + (hf ? ' · ' + hf.metin : ''))]));
+    });
+    sayac();
+  }
+  function seciliHaftalar() { return Array.prototype.map.call(document.querySelectorAll('#konular input:checked'), function (c) { return +c.value; }); }
+  function sayac() { $('konuSay').textContent = '· ' + seciliHaftalar().length + ' hafta seçili'; }
+  $('hepsi').onclick = function () { document.querySelectorAll('#konular input').forEach(function (c) { c.checked = true; }); sayac(); };
+  $('temizle').onclick = function () { document.querySelectorAll('#konular input').forEach(function (c) { c.checked = false; }); sayac(); };
+  ['sinif', 'donem', 'sinav'].forEach(function (k) { $(k).addEventListener('change', konulariCiz); });
+  $('sayi').addEventListener('change', function () {
+    var n = Math.max(3, Math.min(15, +$('sayi').value || 8)); $('sayi').value = n;
+    var k = Math.round(n * 0.25), z = Math.round(n * 0.25); $('zk').value = k; $('zz').value = z; $('zo').value = n - k - z;
+  });
+
+  // Havuz: seçili haftaların bölümlerindeki açık uçlu sorular
+  var havuz = null, son = null;
+  function havuzKur() {
+    var s = $('sinif').value, isler = [];
+    seciliHaftalar().forEach(function (no) {
+      var p = H.haftaPlan(s, no);
+      (p.kaynak || []).forEach(function (k) { k[1].forEach(function (b) { isler.push(H.bolumAl(k[0], b).then(function (r) { return r ? { no: no, b: r } : null; }).catch(function () { return null; })); }); });
+    });
+    return Promise.all(isler).then(function (l) {
+      var h = { kolay: [], orta: [], zor: [] }, gor = {};
+      l.forEach(function (x) {
+        if (!x) return;
+        x.b.sorular.forEach(function (soru) {
+          if (H.coktanSecmeliMi(soru)) return;
+          var anahtar = x.b.modul + '#' + x.b.no + '#' + (soru.querySelector('.numara') || {}).textContent;
+          if (gor[anahtar]) return; gor[anahtar] = 1;
+          h[H.soruSeviye(soru)].push({ soru: soru, hafta: x.no, bolum: x.b });
+        });
+      });
+      return h;
+    });
+  }
+  function puanla(secim) {
+    var agirlik = { kolay: 1, orta: 1.5, zor: 2 }, top = 0;
+    secim.forEach(function (x) { top += agirlik[x.seviye]; });
+    secim.forEach(function (x) { x.puan = Math.max(5, Math.round(agirlik[x.seviye] / top * 100 / 5) * 5); });
+    var fark = 100 - secim.reduce(function (a, x) { return a + x.puan; }, 0);
+    var sirali = secim.slice().sort(function (a, b) { return b.puan - a.puan; });
+    for (var i = 0; fark !== 0 && i < 50; i++) { var x = sirali[i % sirali.length]; var adim = fark > 0 ? 5 : -5; if (x.puan + adim >= 5) { x.puan += adim; fark -= adim; } }
+  }
+  function sec() {
+    var n = +$('sayi').value, iste = { kolay: +$('zk').value || 0, orta: +$('zo').value || 0, zor: +$('zz').value || 0 };
+    var t = iste.kolay + iste.orta + iste.zor;
+    if (t !== n) { $('uyari').textContent = 'Zorluk sayılarının toplamı (' + t + ') soru sayısına (' + n + ') eşit olmalı.'; return null; }
+    var secim = [], eksik = 0;
+    ['kolay', 'orta', 'zor'].forEach(function (sv) {
+      var l = H.karistir(havuz[sv]).slice(0, iste[sv]);
+      eksik += iste[sv] - l.length;
+      l.forEach(function (x) { secim.push({ soru: x.soru, hafta: x.hafta, bolum: x.bolum, seviye: sv }); });
+    });
+    if (eksik > 0) {
+      var kalan = H.karistir([].concat(havuz.orta, havuz.kolay, havuz.zor).filter(function (x) { return !secim.some(function (y) { return y.soru === x.soru; }); }));
+      kalan.slice(0, eksik).forEach(function (x) { secim.push({ soru: x.soru, hafta: x.hafta, bolum: x.bolum, seviye: H.soruSeviye(x.soru) }); });
+      $('uyari').textContent = eksik > kalan.length ? 'Seçili konularda yeterli soru yok; daha fazla hafta seç.' : 'Bazı zorluklarda yeterli soru yoktu; diğer zorluklardan tamamlandı.';
+    } else $('uyari').textContent = '';
+    secim.sort(function (a, b) { return a.hafta - b.hafta || ['kolay', 'orta', 'zor'].indexOf(a.seviye) - ['kolay', 'orta', 'zor'].indexOf(b.seviye); });
+    puanla(secim);
+    return secim;
+  }
+
+  function buyuk(s) { return String(s || '').toLocaleUpperCase('tr-TR'); }
+  function tarihYaz(v) { if (!v) return ''; var p = v.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
+  function kagitCiz(secim) {
+    var kok = $('cikti'); kok.innerHTML = '';
+    var s = $('sinif').value, d = $('donem').value, y = $('sinav').value;
+    var okul = $('okul').value.trim() || '.......................................... LİSESİ';
+    // öğrenci kâğıdı
+    var sy = el('div', { class: 'kagit-sayfa' });
+    sy.appendChild(el('div', { class: 'antet' }, [el('div', null, H.YIL + ' EĞİTİM-ÖĞRETİM YILI'), el('div', { class: 'okul' }, buyuk(okul)), el('div', null, s + '. SINIF KİMYA DERSİ ' + d + '. DÖNEM ' + y + '. YAZILI SINAVI')]));
+    sy.appendChild(el('div', { class: 'ogrenci-bilgi' }, [el('span', null, 'Adı Soyadı:'), el('span', null, 'Sınıfı / No:'), el('span', null, 'Tarih: ' + tarihYaz($('tarih').value)), el('span', null, 'Puan:')]));
+    sy.appendChild(el('p', { class: 'yonerge' }, 'Süre ' + ($('sure').value || 40) + ' dakikadır. Her sorunun puanı yanında yazılıdır. Çözümlerinizi sorunun altındaki boşluğa, işlemleriyle birlikte yazınız.'));
+    secim.forEach(function (x, i) {
+      var k = x.soru.cloneNode(true);
+      var dd = k.querySelector('details.cozum'); if (dd) dd.remove();
+      var govde = k.querySelector('.govde') || k;
+      var kutu = el('div', { class: 'ys' }, [el('div', { class: 'ys-bas' }, [el('span', { class: 'ys-no' }, (i + 1) + '.'), el('span', { class: 'ys-puan' }, '(' + x.puan + ' puan)')]), govde]);
+      kutu.appendChild(el('div', { class: 'cevap-alani-' + x.seviye.charAt(0) }));
+      sy.appendChild(kutu);
+    });
+    var og = $('ogretmen').value.trim();
+    sy.appendChild(el('div', { class: 'imza' }, [el('div', null, 'Başarılar dilerim.'), og ? el('div', null, og) : null, el('div', null, 'Kimya Öğretmeni')]));
+    kok.appendChild(sy);
+    // puanlama anahtarı
+    var an = el('div', { class: 'kagit-sayfa anahtar-sayfa' });
+    an.appendChild(el('h2', null, 'PUANLAMA ANAHTARI'));
+    an.appendChild(el('div', { class: 'antet', style: 'font-weight:400;font-size:11pt' }, buyuk(okul) + ' · ' + s + '. SINIF KİMYA · ' + d + '. DÖNEM ' + y + '. YAZILI'));
+    secim.forEach(function (x, i) {
+      var c = x.soru.querySelector('details.cozum');
+      var blok = el('div', { class: 'an' }, [el('div', { class: 'ys-bas' }, [el('b', null, (i + 1) + '. soru'), el('span', { class: 'ys-puan' }, x.puan + ' puan')])]);
+      if (c) {
+        var adim = c.querySelector('.adim'); if (adim) blok.appendChild(adim.cloneNode(true));
+        var cv = c.querySelector('.cevap'); if (cv) blok.appendChild(el('div', { class: 'cevap' }, 'Cevap: ' + cv.textContent.trim()));
+      }
+      var alt = x.soru.querySelectorAll('.oncul > li');
+      var harfli = Array.prototype.filter.call(alt, function (li) { return /^\s*[a-hçğ]\)/i.test(li.textContent); });
+      if (harfli.length > 1) {
+        var temel = Math.floor(x.puan / harfli.length), art = x.puan - temel * harfli.length;
+        var parca = harfli.map(function (li, j) { return li.textContent.trim().slice(0, 2) + ' ' + (temel + (j < art ? 1 : 0)) + ' puan'; });
+        blok.appendChild(el('div', { class: 'dagilim' }, 'Puan dağılımı: ' + parca.join(' · ')));
+      } else blok.appendChild(el('div', { class: 'dagilim' }, 'Doğru yöntem ve işlem: ' + Math.round(x.puan * 0.6) + ' puan · doğru sonuç ve birim: ' + (x.puan - Math.round(x.puan * 0.6)) + ' puan'));
+      an.appendChild(blok);
+    });
+    kok.appendChild(an);
+    $('karistir').hidden = false; $('yazdir').hidden = false;
+    sy.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function olustur(yenidenKur) {
+    if (!seciliHaftalar().length) { $('uyari').textContent = 'En az bir hafta seç.'; return; }
+    $('uyari').textContent = 'Sorular hazırlanıyor…';
+    var anahtar = $('sinif').value + ':' + seciliHaftalar().join(',');
+    var soz = (!yenidenKur && havuz && son === anahtar) ? Promise.resolve(havuz) : havuzKur().then(function (h) { havuz = h; son = anahtar; return h; });
+    soz.then(function () { var secim = sec(); if (secim) kagitCiz(secim); })
+      .catch(function () { $('uyari').textContent = 'Sorular yüklenemedi. Bağlantını kontrol et.'; });
+  }
+  $('olustur').onclick = function () { olustur(true); };
+  $('karistir').onclick = function () { olustur(false); };
+  $('yazdir').onclick = function () { window.print(); };
+
+  // açılışta haftaya göre dönem/yazılı tahmini
+  if (h0) { $('donem').value = h0 >= 19 ? '2' : '1'; $('sinav').value = (h0 >= 19 ? h0 - 18 : h0) > 9 ? '2' : '1'; }
+  konulariCiz();
+})();
+</script>
+</body>
+</html>

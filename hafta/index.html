@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Haftalık Dersler · kimyamed</title>
+<meta name="description" content="9, 10 ve 11. sınıf kimya: yıllık plana göre her haftanın dersi hazır. Ders planı, ders notu, etkinlik, simülasyon, sorular, tahtada sunum ve yazılı oluşturucu. Ücretsiz.">
+<meta name="theme-color" content="#FBF8F5">
+<link rel="icon" href="../logo.png">
+<link rel="stylesheet" href="hafta.css">
+</head>
+<body class="ogretmen">
+<header class="ust">
+  <div class="ust-ic">
+    <a class="marka" href="../konu/index.html"><img src="../logo.png" alt="" width="28" height="28"><span>kimya<b>med</b></span></a>
+    <span class="bolum-adi">Haftalık Dersler</span>
+    <div class="rol" role="group" aria-label="Görünüm">
+      <button type="button" data-rol="ogretmen" aria-pressed="true">Öğretmen</button>
+      <button type="button" data-rol="ogrenci" aria-pressed="false">Öğrenci</button>
+    </div>
+  </div>
+</header>
+
+<div class="duzen">
+  <aside class="yan">
+    <div class="siniflar" role="group" aria-label="Sınıf">
+      <button type="button" data-sinif="9">9. sınıf</button>
+      <button type="button" data-sinif="10">10. sınıf</button>
+      <button type="button" data-sinif="11">11. sınıf</button>
+    </div>
+    <nav class="haftalar" id="haftalar" aria-label="Haftalar"></nav>
+  </aside>
+  <main class="ana" id="ana" aria-live="polite"></main>
+</div>
+<footer class="alt-bilgi">Haftalar MEB 2026-2027 çalışma takvimine göredir. Okulunuzun planı farklıysa konuyu listeden seçebilirsiniz. Bütün içerik ücretsizdir.</footer>
+
+<script src="veri/plan.js"></script>
+<script src="ortak.js"></script>
+<script>
+(function () {
+  'use strict';
+  var H = window.HAFTA, el = H.el;
+  var IKON = {
+    oynat: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+    belge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+    yazili: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6M9 4a2 2 0 0 0-2 2v0h10v0a2 2 0 0 0-2-2M7 6H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-1"/><path d="M8 13l2 2 4-4"/></svg>',
+    ok: '<svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+    sol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+    sag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
+  };
+
+  var bu = H.buHafta();
+  var durum = {
+    sinif: H.parametre('s') || H.tercih.al('sinif', '10'),
+    rol: H.parametre('rol') || H.tercih.al('rol', 'ogretmen'),
+    no: parseInt(H.parametre('h'), 10) || 0
+  };
+  if (!H.sinifPlan(durum.sinif)) durum.sinif = '10';
+  // bu haftanın dersi (sınıfa göre: planlama/tatil haftasındaysak sıradaki ders haftası)
+  function buDersi() { var h = H.siradakiDersHaftasi(bu.hafta, durum.sinif); return h ? h.no : 1; }
+  var buDers = null;
+  function buDersGuncelle() { var n = buDersi(); buDers = H.haftaNo(n); return n; }
+  var ilkNo = buDersGuncelle();
+  if (!durum.no || !H.haftaPlan(durum.sinif, durum.no)) durum.no = ilkNo;
+
+  // ------------------------------------------------ rol ve sınıf düğmeleri
+  function rolUygula() {
+    document.body.classList.toggle('ogretmen-gizle', durum.rol === 'ogretmen');
+    document.body.classList.toggle('ogrenci-gizle', durum.rol !== 'ogretmen');
+    document.querySelectorAll('.rol button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.rol === durum.rol)); });
+  }
+  document.querySelectorAll('.rol button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (durum.rol === b.dataset.rol) return;
+      durum.rol = b.dataset.rol; H.tercih.yaz('rol', durum.rol); rolUygula(); adresGuncelle(); ayrintiCiz();
+    });
+  });
+  document.querySelectorAll('.siniflar button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      durum.sinif = b.dataset.sinif; H.tercih.yaz('sinif', durum.sinif);
+      var n = buDersGuncelle(); if (!H.haftaPlan(durum.sinif, durum.no)) durum.no = n;
+      listeCiz(); adresGuncelle(); ayrintiCiz();
+    });
+  });
+
+  function adresGuncelle() {
+    var u = new URL(location.href);
+    u.searchParams.set('s', durum.sinif); u.searchParams.set('h', durum.no);
+    if (durum.rol === 'ogrenci') u.searchParams.set('rol', 'ogrenci'); else u.searchParams.delete('rol');
+    history.replaceState(null, '', u.pathname + u.search);
+  }
+
+  // ------------------------------------------------ hafta listesi
+  function listeCiz() {
+    document.querySelectorAll('.siniflar button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.sinif === durum.sinif)); });
+    var kutu = document.getElementById('haftalar');
+    kutu.innerHTML = '';
+    var sonDonem = 0;
+    H.haftalar.forEach(function (hf) {
+      if (hf.donem !== sonDonem) { sonDonem = hf.donem; kutu.appendChild(el('div', { class: 'donem' }, hf.donem + '. dönem')); }
+      var p = hf.no ? H.haftaPlan(durum.sinif, hf.no) : null;
+      if (!p) {
+        kutu.appendChild(el('div', { class: 'hf ' + (hf.tur === 'tatil' ? 'tatil' : 'otp') }, [
+          el('span', { class: 'no', 'aria-hidden': 'true' }, hf.tur === 'tatil' ? '☼' : String(hf.no)),
+          el('span', { class: 'bilgi' }, [el('span', { class: 'ad' }, hf.ad || 'Hafta ' + hf.no), el('span', { class: 'tarih' }, hf.metin)])
+        ]));
+        return;
+      }
+      var b = el('button', { type: 'button', class: 'hf', 'data-no': hf.no, 'aria-current': String(hf.no === durum.no) }, [
+        el('span', { class: 'no' }, String(hf.no)),
+        el('span', { class: 'bilgi' }, [el('span', { class: 'ad' }, p ? p.konu : '—'), el('span', { class: 'tarih' }, hf.metin)]),
+        buDers && hf.no === buDers.no ? el('span', { class: 'simdi', title: 'Bu hafta' }) : null
+      ]);
+      b.addEventListener('click', function () { haftaSec(hf.no, true); });
+      kutu.appendChild(b);
+    });
+    var sec = kutu.querySelector('[aria-current="true"]');
+    if (sec) sec.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  function haftaSec(no, kaydir) {
+    durum.no = no;
+    document.querySelectorAll('.hf[data-no]').forEach(function (b) { b.setAttribute('aria-current', String(+b.dataset.no === no)); });
+    adresGuncelle(); ayrintiCiz();
+    if (kaydir && window.innerWidth < 1000) document.getElementById('ana').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ------------------------------------------------ adım kartları
+  function adimKart(renk, baslik, alt, acik, icerik) {
+    var d = el('details', { class: 'adim-kart ' + renk });
+    if (acik) d.open = true;
+    var s = el('summary', null, [el('span', { class: 'say' }), el('span', { class: 'bas' }, [el('b', null, baslik), alt ? el('span', null, alt) : null])]);
+    s.insertAdjacentHTML('beforeend', IKON.ok);
+    d.appendChild(s);
+    var ic = el('div', { class: 'ic' });
+    d.appendChild(ic);
+    if (typeof icerik === 'function') {
+      var yuklendi = false;
+      var yukle = function () { if (!yuklendi && d.open) { yuklendi = true; icerik(ic); } };
+      d.addEventListener('toggle', yukle); yukle();
+    } else if (icerik) ic.appendChild(icerik);
+    return d;
+  }
+  function cerceve(yol, baslik) {
+    var k = el('div', { class: 'cerceve' });
+    var b = el('button', { type: 'button', class: 'baslat', 'aria-label': baslik + ' — başlat' });
+    b.innerHTML = '<span>' + IKON.oynat.replace('<svg', '<svg width="18" height="18"') + ' Başlat</span>';
+    b.addEventListener('click', function () {
+      k.innerHTML = '';
+      k.appendChild(el('iframe', { src: yol, title: baslik, loading: 'lazy', allow: 'fullscreen', allowfullscreen: '' }));
+    });
+    k.appendChild(b);
+    return k;
+  }
+  function seviyeFiltresi(liste) {
+    var cubuk = el('div', { class: 'arac-cubugu', role: 'group', 'aria-label': 'Zorluk' });
+    var secili = 'hepsi';
+    [['hepsi', 'Tümü'], ['kolay', 'Kolay'], ['orta', 'Orta'], ['zor', 'Zor']].forEach(function (x) {
+      var b = el('button', { type: 'button', 'aria-pressed': String(x[0] === 'hepsi') }, x[1]);
+      b.addEventListener('click', function () {
+        secili = x[0];
+        Array.prototype.forEach.call(cubuk.children, function (c, i) { if (i < 4) c.setAttribute('aria-pressed', String(c === b)); });
+        liste.querySelectorAll('.soru').forEach(function (s) { s.hidden = secili !== 'hepsi' && s.dataset.seviye !== secili; });
+      });
+      cubuk.appendChild(b);
+    });
+    return cubuk;
+  }
+
+  // ------------------------------------------------ hafta ayrıntısı
+  var cizimNo = 0;
+  function ayrintiCiz() {
+    var benim = ++cizimNo;
+    var ana = document.getElementById('ana');
+    ana.innerHTML = '';
+    var hf = H.haftaNo(durum.no), sp = H.sinifPlan(durum.sinif), p = H.haftaPlan(durum.sinif, durum.no);
+    if (!hf) { ana.appendChild(el('p', { class: 'bos' }, 'Hafta bulunamadı.')); return; }
+    var ogretmen = durum.rol === 'ogretmen';
+    document.title = (p ? p.konu + ' · ' : '') + sp.ad + ' ' + hf.no + '. hafta · kimyamed';
+
+    var ust = el('div', { class: 'ust-bilgi' }, [sp.ad + ' · ' + hf.no + '. hafta · ' + hf.metin]);
+    if (buDers && hf.no === buDers.no) ust.appendChild(el('span', { class: 'rozet-bu' }, 'Bu hafta'));
+    ust.appendChild(el('span', { class: 'rozet-gri' }, hf.donem + '. dönem'));
+    ana.appendChild(ust);
+    if (bu.hafta.tur !== 'ders' && buDers && hf.no === buDers.no) {
+      ana.appendChild(el('p', { class: 'uyari-satir' }, 'Şu an ' + bu.hafta.ad.toLowerCase() + ' (' + bu.hafta.metin + '). Sıradaki ders haftası gösteriliyor.'));
+    }
+    ana.appendChild(el('h1', { class: 'konu' }, p ? p.konu : 'Bu hafta için plan yok'));
+    if (p && p.cikti) {
+      var c = el('div', { class: 'ciktilar' });
+      p.cikti.forEach(function (kod) { c.appendChild(el('div', { class: 'cikti' }, [el('code', null, kod), el('span', null, H.ciktiMetni(kod) || '')])); });
+      ana.appendChild(c);
+    }
+    if (hf.ozel) ana.appendChild(el('p', { class: 'ozel-gun' }, 'Bu hafta: ' + hf.ozel.join(' · ')));
+
+    var q = 's=' + durum.sinif + '&h=' + hf.no;
+    var dg = el('div', { class: 'dugmeler' });
+    function dugme(cls, ikon, metin, href) { var a = el('a', { class: 'dg ' + cls, href: href }); a.innerHTML = ikon + '<span>' + metin + '</span>'; return a; }
+    if (ogretmen) {
+      dg.appendChild(dugme('ana-dg', IKON.oynat, 'Derste sunum', 'sunum.html?' + q));
+      dg.appendChild(dugme('', IKON.belge, 'Ders notu (PDF)', 'not.html?' + q));
+      dg.appendChild(dugme('koyu', IKON.yazili, 'Yazılı oluştur', 'yazili.html?' + q));
+    } else {
+      dg.appendChild(dugme('ana-dg', IKON.oynat, 'Dersi izle', 'sunum.html?' + q + '&rol=ogrenci'));
+      dg.appendChild(dugme('', IKON.belge, 'Ders notu (PDF)', 'not.html?' + q + '&v=ogrenci'));
+    }
+    ana.appendChild(dg);
+
+    if (!p) return;
+    ana.appendChild(el('div', { class: 'akis-baslik' }, 'Dersin akışı'));
+    var adimlar = el('div', { class: 'adimlar' });
+    ana.appendChild(adimlar);
+
+    // içerik bir kez yüklenir, adımlar paylaşır
+    var icerikSoz = H.haftaIcerik(durum.sinif, hf.no);
+    function bekle(ic, isle) {
+      var y = el('div', { class: 'yukleniyor' }, 'Yükleniyor…');
+      ic.appendChild(y);
+      icerikSoz.then(function (r) { if (benim !== cizimNo) return; y.remove(); isle(r); })
+        .catch(function () { y.textContent = 'İçerik açılamadı. Bağlantını kontrol edip sayfayı yenile.'; });
+    }
+
+    // 1. ders planı / bu hafta ne öğreneceksin
+    if (ogretmen) {
+      var saat = p.saat || sp.saat;
+      adimlar.appendChild(adimKart('renk-plan', 'Ders planı', 'MEB çerçeve planı · ' + saat + ' ders saati', false, function (ic) {
+        if (p.icerik) ic.appendChild(el('p', { style: 'margin:14px 0 6px' }, [el('b', null, 'İçerik çerçevesi: '), p.icerik]));
+        if (p.parcalar) ic.appendChild(el('p', { class: 'not-kucuk', style: 'margin:0 0 6px' }, 'Saat dağılımı: ' + p.parcalar.map(function (x) { return x.saat + ' saat ' + x.kod; }).join(' · ')));
+        if (p.otp) ic.appendChild(el('p', { class: 'not-kucuk', style: 'margin:0 0 6px' }, 'Haftanın kalan saatleri okul temelli planlamaya ayrılmıştır.'));
+        if (p.surec) {
+          ic.appendChild(el('div', { class: 'plan-ust' }, 'Süreç bileşenleri'));
+          p.surec.forEach(function (sc) {
+            var ul = el('ul', { style: 'margin:4px 0 10px;padding-left:20px;font-size:15px' });
+            sc.maddeler.forEach(function (m) { ul.appendChild(el('li', null, m)); });
+            if (p.surec.length > 1) ic.appendChild(el('div', { style: 'font-size:13px;font-weight:800;color:var(--mavi);margin-top:6px' }, sc.kod));
+            ic.appendChild(ul);
+          });
+        }
+        if (p.gun) ic.appendChild(el('p', { class: 'not-kucuk', style: 'margin:0 0 6px' }, 'Belirli gün ve haftalar: ' + p.gun));
+        ic.appendChild(el('div', { class: 'plan-ust' }, 'Önerilen akış'));
+        var dp = H.dersPlani(saat);
+        dp.bloklar.forEach(function (bl) {
+          if (dp.bloklar.length > 1) ic.appendChild(el('div', { class: 'plan-ust' }, bl.ad));
+          var t = el('table', { class: 'plan-tablo' });
+          bl.satir.forEach(function (r) { t.appendChild(el('tr', null, [el('td', null, r[0]), el('td', { class: 'ac' }, r[2]), el('td', { class: 'dk' }, r[1] + ' dk')])); });
+          ic.appendChild(t);
+        });
+        ic.appendChild(el('p', { class: 'not-kucuk' }, 'Sunum, akıştaki sırayla hazırlanmıştır: etkinlik, kurallar, simülasyon, örnek sorular ve çıkış bileti.'));
+      }));
+    } else {
+      adimlar.appendChild(adimKart('renk-plan', 'Bu hafta ne öğreneceksin?', 'Öğrenme çıktısı ve konu başlıkları', true, function (ic) {
+        bekle(ic, function (r) {
+          var ul = el('ul');
+          r.bolumler.forEach(function (b) { ul.appendChild(el('li', null, b.baslik)); });
+          if (!r.bolumler.length) ul.appendChild(el('li', null, p.konu));
+          ic.appendChild(ul);
+        });
+      }));
+    }
+
+    // 2. konu anlatımı
+    adimlar.appendChild(adimKart('renk-konu', 'Konu anlatımı', 'Kurallar, şekiller ve açıklamalar', !ogretmen, function (ic) {
+      bekle(ic, function (r) {
+        if (!r.bolumler.length) { ic.appendChild(el('p', { class: 'bos' }, p.tekrar ? 'Bu hafta tekrar haftası. Sorular bölümündeki ve yazılı oluşturucudaki karma sorularla çalışılır.' : 'Bu haftanın konu anlatımı hazırlanıyor.')); return; }
+        var kutu = el('div', { class: 'icerik' });
+        r.bolumler.forEach(function (b) {
+          kutu.appendChild(el('div', { class: 'bolum-basligi' }, 'Bölüm ' + b.no));
+          kutu.appendChild(el('h3', null, b.baslik));
+          b.bloklar.forEach(function (x) { kutu.appendChild(x); });
+        });
+        ic.appendChild(kutu);
+        var bag = el('div', { class: 'arac-cubugu' });
+        r.bolumler.forEach(function (b) { bag.appendChild(el('a', { href: '../konu/' + b.modul + '.html#b' + b.no, target: '_blank', rel: 'noopener' }, 'Modülde aç: Bölüm ' + b.no)); });
+        ic.appendChild(bag);
+      });
+    }));
+
+    // 3. etkinlik
+    var etk = p.etkinlik && H.etkinlikBilgi(p.etkinlik);
+    adimlar.appendChild(adimKart('renk-etk', 'Etkinlik', etk ? etk.ad : 'Sınıfça birlikte çözülecek etkinlik soruları', false, function (ic) {
+      if (etk) {
+        ic.appendChild(cerceve(etk.yol, etk.ad));
+        ic.appendChild(el('p', { class: 'not-kucuk' }, 'Öğrenciler önce tahminini yazar, sonra deneyi başlatıp sonucu tahminleriyle karşılaştırır.'));
+        return;
+      }
+      bekle(ic, function (r) {
+        var hepsi = [];
+        r.bolumler.forEach(function (b) { hepsi = hepsi.concat(b.sorular); });
+        var sec = hepsi.filter(function (s) { return H.etkinlikSorusuMu(s) && !H.coktanSecmeliMi(s); }).slice(0, 2);
+        if (!sec.length) sec = hepsi.filter(function (s) { return !H.coktanSecmeliMi(s); }).slice(0, 1);
+        if (!sec.length) { ic.appendChild(el('p', { class: 'bos' }, 'Bu hafta için etkinlik hazırlanıyor.')); return; }
+        ic.appendChild(el('p', { class: 'not-kucuk', style: 'margin-top:14px' }, ogretmen ? 'Öğrencilere ikişer kişilik gruplar hâlinde verin; çözümü tahtada birlikte kurun.' : 'Önce kendin dene, sonra çözümü aç.'));
+        var kutu = el('div', { class: 'icerik' });
+        sec.forEach(function (s, i) { var k = s.cloneNode(true); var nm = k.querySelector('.numara'); if (nm) nm.textContent = 'Etkinlik ' + (i + 1); kutu.appendChild(k); });
+        ic.appendChild(kutu);
+      });
+    }));
+
+    // 4. simülasyon
+    var sim = p.sim && H.simBilgi(p.sim);
+    adimlar.appendChild(adimKart('renk-sim', 'Simülasyon', sim ? sim.ad : 'Bu hafta için simülasyon hazırlanıyor', false, function (ic) {
+      if (!sim) { ic.appendChild(el('p', { class: 'bos' }, 'Bu haftanın simülasyonu hazırlanıyor.')); return; }
+      var yol = sim.yol + (sim.yol.indexOf('?') < 0 ? '?' : '&') + 'h=' + hf.no + '&s=' + durum.sinif;
+      ic.appendChild(cerceve(yol, sim.ad));
+      ic.appendChild(el('div', { class: 'arac-cubugu' }, [el('a', { href: yol, target: '_blank', rel: 'noopener' }, 'Tam ekran aç')]));
+    }));
+
+    // 5. video (varsa)
+    if (p.video && p.video.length) {
+      adimlar.appendChild(adimKart('renk-video', 'Video', p.video.length + ' video', false, function (ic) {
+        p.video.forEach(function (v) {
+          if (/\.mp4($|\?)/.test(v.url)) ic.appendChild(el('video', { src: v.url, controls: '', playsinline: '', preload: 'none', style: 'width:100%;border-radius:14px;background:#000' }));
+          else ic.appendChild(el('p', null, [el('a', { href: v.url, target: '_blank', rel: 'noopener' }, v.ad || v.url)]));
+        });
+      }));
+    }
+
+    // 6. sorular
+    adimlar.appendChild(adimKart('renk-soru', ogretmen ? 'Sorular' : 'Kendini dene', ogretmen ? 'Çözümlü sorular · kolaydan zora' : 'Önce çöz, sonra cevabı aç', false, function (ic) {
+      bekle(ic, function (r) {
+        var sorular = [], kendin = [];
+        r.bolumler.forEach(function (b) { sorular = sorular.concat(b.sorular); kendin = kendin.concat(b.kendin); });
+        if (!sorular.length && !kendin.length) { ic.appendChild(el('p', { class: 'bos' }, 'Bu haftanın soruları hazırlanıyor.')); return; }
+        if (kendin.length) {
+          ic.appendChild(el('h3', { style: 'margin:16px 0 8px;font-size:17px' }, 'Hızlı kontrol · ' + kendin.length + ' soru'));
+          var ol = el('ol', { class: 'kendin' });
+          kendin.forEach(function (li) { ol.appendChild(li.cloneNode(true)); });
+          ic.appendChild(ol);
+        }
+        if (sorular.length) {
+          ic.appendChild(el('h3', { style: 'margin:22px 0 4px;font-size:17px' }, 'Çözümlü sorular · ' + sorular.length));
+          var liste = el('div', { class: 'icerik' });
+          var arac = seviyeFiltresi(liste);
+          if (ogretmen) {
+            var ac = el('button', { type: 'button', 'aria-pressed': 'false' }, 'Bütün çözümleri aç');
+            ac.addEventListener('click', function () {
+              var acik = ac.getAttribute('aria-pressed') !== 'true';
+              ac.setAttribute('aria-pressed', String(acik)); ac.textContent = acik ? 'Çözümleri kapat' : 'Bütün çözümleri aç';
+              liste.querySelectorAll('details.cozum').forEach(function (d) { d.open = acik; });
+            });
+            arac.appendChild(ac);
+          }
+          ic.appendChild(arac);
+          sorular.forEach(function (s, i) {
+            var k = s.cloneNode(true); k.dataset.seviye = H.soruSeviye(s);
+            var nm = k.querySelector('.numara'); if (nm) nm.textContent = 'Soru ' + (i + 1);
+            liste.appendChild(k);
+          });
+          ic.appendChild(liste);
+        }
+      });
+    }));
+
+    // önceki / sonraki hafta
+    var gez = el('div', { class: 'dugmeler', style: 'margin-top:22px' });
+    var onceki = hf.no > 1 ? hf.no - 1 : null, sonraki = H.haftaNo(hf.no + 1) ? hf.no + 1 : null;
+    if (onceki) { var a = el('button', { type: 'button', class: 'dg' }); a.innerHTML = IKON.sol + '<span>' + onceki + '. hafta</span>'; a.onclick = function () { haftaSec(onceki); window.scrollTo({ top: 0, behavior: 'smooth' }); }; gez.appendChild(a); }
+    if (sonraki) { var b2 = el('button', { type: 'button', class: 'dg', style: 'margin-left:auto' }); b2.innerHTML = '<span>' + sonraki + '. hafta</span>' + IKON.sag; b2.onclick = function () { haftaSec(sonraki); window.scrollTo({ top: 0, behavior: 'smooth' }); }; gez.appendChild(b2); }
+    ana.appendChild(gez);
+  }
+
+  rolUygula();
+  listeCiz();
+  adresGuncelle();
+  ayrintiCiz();
+})();
+</script>
+</body>
+</html>
