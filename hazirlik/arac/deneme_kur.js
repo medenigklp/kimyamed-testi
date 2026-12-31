@@ -22,6 +22,55 @@ H.alanEsle(P);
 let mevcut = [];
 if (fs.existsSync(KOK + denemeDosya)) { yukle(denemeDosya); mevcut = D.deneme[pid] || []; }
 if (P.dersDenemesi) { dersDenemeleri(); process.exit(0); }
+if (P.denemeSablon) { sablonDenemeler(); process.exit(0); }
+// Şablonlu denemeler (IB): her provanın adı, seviyesi (SL/HL), soru sayısı ve süresi pakette tanımlı.
+// Aynı seviyedeki provalarda soru tekrarlanmaz; SL provalarına HL soruları girmez; HL provalarında HL payı ~%40.
+function sablonDenemeler() {
+  const NS = P.secenek || 5, yeni = mevcut.slice(), kullan = {};
+  mevcut.forEach((d, i) => { const sv = (P.denemeSablon[i] || {}).seviye || 'HL'; kullan[sv] = kullan[sv] || new Set(); d.sorular.forEach(r => { if (typeof r === 'string') kullan[sv].add(r); }); });
+  P.denemeSablon.forEach((sb, i) => {
+    if (i < mevcut.length) return;
+    const SL = sb.seviye === 'SL', ku = kullan[sb.seviye] || (kullan[sb.seviye] = new Set());
+    const dag = (SL && P.sinav.dagilimSL) || P.sinav.dagilim, top = dag.reduce((a, x) => a + x[1], 0);
+    const kota = dag.map(x => [x[0], Math.round(x[1] * sb.soru / top)]);
+    let fark = sb.soru - kota.reduce((a, x) => a + x[1], 0), j = 0;
+    while (fark !== 0) { kota[j % kota.length][1] += Math.sign(fark); fark -= Math.sign(fark); j++; }
+    const harf = new Array(NS).fill(0), sorular = [];
+    let hlSay = 0, say = 0;
+    kota.forEach(([aid, n]) => {
+      const alan = P.alanlar.find(a => a.id === aid);
+      const konular = alan.konular.filter(k => D.konu[k] && !(SL && D.konu[k].hl));
+      const kuyruk = konular.map(k => (D.konu[k].sorular || []).filter(q => !(SL && q.hl) && !ku.has(q.id)).map(q => q.id));
+      const secilen = []; let k = (i * 3) % Math.max(1, konular.length), bos = 0;
+      while (secilen.length < n && bos < konular.length * 2) {
+        const q = kuyruk[k];
+        if (q.length) {
+          const hlIste = !SL && hlSay < 0.4 * (say + 1);
+          let iyi = 0, iyiP = 1e9;
+          q.forEach((id, ii) => { const s = D.soru[id]; const p = harf[s.d] * 10 + ii + (SL ? 0 : ((!!s.hl) === hlIste ? 0 : 6)); if (p < iyiP) { iyiP = p; iyi = ii; } });
+          const id = q.splice(iyi, 1)[0]; ku.add(id); secilen.push([k, id]); harf[D.soru[id].d]++; if (D.soru[id].hl) hlSay++; say++; bos = 0;
+        } else bos++;
+        k = (k + 1) % konular.length;
+      }
+      const gl = Object.keys(D.uretec).filter(g => konular.includes(D.uretec[g].konu) && !(SL && D.uretec[g].hl));
+      let t = 0;
+      while (secilen.length < n && gl.length && t < n * 4) {
+        const g = gl[t % gl.length], hedef = harf.indexOf(Math.min.apply(null, harf));
+        let s = (i + 1) * 1000 + t * 13 + 1, dn = 0; while (H.uret(g, s).d !== hedef && dn < 40) { s++; dn++; }
+        secilen.push([konular.indexOf(D.uretec[g].konu), { g, s }]); harf[H.uret(g, s).d]++; say++; t++;
+      }
+      if (secilen.length < n) console.log('Uyarı:', sb.ad, aid, (n - secilen.length) + ' soru eksik');
+      secilen.sort((a, b) => a[0] - b[0]);
+      secilen.forEach(x => sorular.push(x[1]));
+    });
+    yeni.push({ ad: sb.ad, sure: sb.sure, sorular });
+    console.log(sb.ad, sorular.length, 'soru · HL', hlSay, '· harf', harf.join('/'));
+  });
+  function ref(r) { return typeof r === 'string' ? "'" + r + "'" : "{ g: '" + r.g + "', s: " + r.s + ' }'; }
+  let c = '/* ' + P.ad + ' provaları — arac/deneme_kur.js ile kuruldu (denemeSablon). Sırayı değiştirme. */\n';
+  c += "HZ.denemeTanim('" + pid + "', [\n" + yeni.map(d => '  { ad: ' + JSON.stringify(d.ad) + (d.sure ? ', sure: ' + d.sure : '') + ', sorular: [\n    ' + d.sorular.map(ref).join(',\n    ') + '\n  ] }').join(',\n') + '\n]);\n';
+  fs.writeFileSync(KOK + denemeDosya, c);
+}
 // Ders başına deneme: her alandan (ders) bir deneme; var olanlar korunur
 function dersDenemeleri() {
   const n = P.dersDenemesi.soru, yeni = mevcut.slice();

@@ -26,6 +26,7 @@ body{background:#E9E4DE}
 .psoru .soru-metin{font-size:10.6pt}
 .psoru .secenekler{gap:1.6mm 3mm;margin-top:2mm}
 .psoru .sec{border:0;padding:0;min-height:0;background:none;cursor:default;gap:1.4mm}
+.tr,.tr-ipucu{display:none!important}
 .psoru .sec .h{font-weight:700;color:#000}
 .psoru .oncul li{padding-left:8mm}
 .psoru .oncul li b{width:6mm}
@@ -89,6 +90,7 @@ body{background:#E9E4DE}
   }
   H.dosyaYukle('veri/paket-' + pid + '.js').then(function () {
     var P = D.paket[pid];
+    if (P) document.documentElement.lang = P.dil || 'tr';
     document.documentElement.setAttribute('data-paket', pid);
     return Promise.all((P.dosyalar || []).map(H.dosyaYukle)).then(function () { H.alanEsle(P); return P; });
   }).then(function (P) {
@@ -126,7 +128,7 @@ body{background:#E9E4DE}
     h += '<section data-bolum="optik" class="sayfa-kir"><div class="bolum-bas">Optik cevap kâğıdı · ' + Y.esc(baslik) + '</div><div class="ad-satir"><span>Ad Soyad:</span><span>İmza:</span></div><div class="optik">';
     [0, yarim].forEach(function (bas) {
       h += '<div class="kolon">';
-      for (var i = bas; i < Math.min(n, bas + yarim); i++) h += '<div><b>' + (i + 1) + '</b>' + Y.HARF.slice(0, 5).map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</div>';
+      for (var i = bas; i < Math.min(n, bas + yarim); i++) h += '<div><b>' + (i + 1) + '</b>' + Y.HARF.slice(0, P.secenek || 5).map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</div>';
       h += '</div>';
     });
     h += '</div></section>';

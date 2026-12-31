@@ -47,7 +47,8 @@
 
   /* Sayısal seçenek kurucu: doğru değer + çeldiriciler → küçükten büyüğe sıralı 5 farklı şık.
      Doğru cevabın yeri tohuma göre A–E arasında dengeli dağılır; eksik çeldiriciler aralığa göre türetilir. */
-  H.secenekKur = function (r, dogru, celdiriciler, bicimle, artir) {
+  H.secenekKur = function (r, dogru, celdiriciler, bicimle, artir, adet) {
+    var ek = (adet || 5) - 1;
     var gorulen = {}, alt = [], ust = [];
     var dt = bicimle(dogru);
     gorulen[dt] = 1;
@@ -56,7 +57,7 @@
       var t = bicimle(c); if (gorulen[t]) return;
       gorulen[t] = 1; (c < dogru ? alt : ust).push([c, t]);
     });
-    var hedef = r.int(0, 4);
+    var hedef = r.int(0, ek);
     var farklar = alt.concat(ust).map(function (x) { return Math.abs(x[0] - dogru); }).filter(function (x) { return x > 0; }).sort(function (a, b) { return a - b; });
     var adim = farklar.length ? farklar[0] : Math.abs(dogru) * 0.2 || 1;
     function uret(yon, k) {
@@ -76,16 +77,16 @@
     alt.sort(function (a, b) { return Math.abs(a[0] - dogru) - Math.abs(b[0] - dogru); });
     ust.sort(function (a, b) { return Math.abs(a[0] - dogru) - Math.abs(b[0] - dogru); });
     // hedef kadar alt, 4 − hedef kadar üst gerekir
-    doldur(alt, -1, hedef); doldur(ust, 1, 4 - hedef);
-    if (alt.length < hedef) { hedef = alt.length; doldur(ust, 1, 4 - hedef); }
-    var secilen = alt.slice(0, hedef).concat(ust.slice(0, 4 - hedef)).concat([[dogru, dt]]);
+    doldur(alt, -1, hedef); doldur(ust, 1, ek - hedef);
+    if (alt.length < hedef) { hedef = alt.length; doldur(ust, 1, ek - hedef); }
+    var secilen = alt.slice(0, hedef).concat(ust.slice(0, ek - hedef)).concat([[dogru, dt]]);
     secilen.sort(function (a, b) { return a[0] - b[0]; });
     var s = secilen.map(function (x) { return x[1]; });
     return { s: s, d: s.indexOf(dt) };
   };
   // Metin şıkları karıştır (doğru indeks 0 verilir)
-  H.metinSecenek = function (r, dogru, yanlislar) {
-    var liste = [dogru].concat(yanlislar.slice(0, 4));
+  H.metinSecenek = function (r, dogru, yanlislar, adet) {
+    var liste = [dogru].concat(yanlislar.slice(0, (adet || 5) - 1));
     var s = r.karistir(liste);
     return { s: s, d: s.indexOf(dogru) };
   };
@@ -98,7 +99,7 @@
     if (!g) return null;
     var q;
     try { q = g.uret(R(seed * 7919 + 17), H); } catch (e) { console.error('Üreteç hatası', gid, seed, e); return null; }
-    q.id = key; q.konu = g.konu; q.alan = (D.konu[g.konu] || {}).alan || g.alan; q.z = q.z || g.z || 2; q.uretilen = true;
+    q.id = key; q.konu = g.konu; q.alan = (D.konu[g.konu] || {}).alan || g.alan; q.z = q.z || g.z || 2; q.uretilen = true; if (g.hl) q.hl = true;
     uretilen[key] = q;
     return q;
   }
@@ -174,6 +175,13 @@
   }
   /* baski: A4 kitapçığın dar sütunu. Ekranda telefonda s-32 alt alta, s-tek 3+2 dizilir. */
   function secenekDuzen(s, baski) {
+    if (s.length === 4) {
+      if (s.some(function (o) { return /<mol/.test(o); })) return 's4-22';
+      var m4 = Math.max.apply(null, s.map(metinUzunluk));
+      if (m4 <= (baski ? 7 : 9)) return 's4-tek';
+      if (m4 <= (baski ? 18 : 34)) return 's4-22';
+      return 's-dikey';
+    }
     if (s.some(function (o) { return /<mol/.test(o); })) return 's-mol';
     if (s.every(function (o) { return /^\s*(Yalnız\s+)?(I{1,3}|IV|V)((,\s*(I{1,3}|IV|V))*\s+ve\s+(I{1,3}|IV|V))?\s*$/.test(o); })) return 's-32';
     var m = Math.max.apply(null, s.map(metinUzunluk));
@@ -223,6 +231,7 @@
     var h = '<div class="soru-metin">' + B(q.m) + '</div>';
     if (q.o) h += '<ul class="oncul">' + q.o.map(function (x, i) { return '<li><b>' + ['I.', 'II.', 'III.', 'IV.', 'V.'][i] + '</b>' + B(x) + '</li>'; }).join('') + '</ul>';
     if (q.k) h += '<div class="soru-metin"><p>' + B(q.k) + '</p></div>';
+    if (q.mt) h += '<div class="tr soru-tr">' + B(q.mt) + '</div>';
     return h;
   }
   H.soruGovde = soruGovde;
@@ -236,8 +245,11 @@
     }).join('') + '</div>';
   }
   function cozumHTML(q) {
-    return '<div class="cozum"><div class="cb">Çözüm · Doğru cevap ' + HARF[q.d] + '</div><div class="cozum-ic">' + B(q.c || '') + '</div></div>';
+    return '<div class="cozum"><div class="cb">Çözüm · Doğru cevap ' + HARF[q.d] + '</div><div class="cozum-ic">' + B(q.c || '') + (q.ct ? '<div class="tr">' + B(q.ct) + '</div>' : '') + '</div></div>';
   }
+  // [İngilizce, Türkçe] çifti → Türkçe yardım açıkken görünen ikinci satır
+  function CF(x) { return Array.isArray(x) ? B(x[0]) + '<span class="tr">' + B(x[1]) + '</span>' : B(x); }
+  H.CF = CF;
   function soruUstBilgi(q, no, gizle) {
     var k = D.konu[q.konu];
     var p = '<div class="soru-ust"><span class="soru-no">' + (no != null ? no + '. soru' : 'Soru') + '</span>';
@@ -245,12 +257,22 @@
       if (k) p += '<span class="rozet vurgu">' + esc(k.ad) + '</span>';
       var z = ZORLUK[q.z]; if (z) p += '<span class="rozet ' + z[1] + '">' + z[0] + '</span>';
       if (q.uretilen) p += '<span class="rozet">Üretilmiş</span>';
+      if (q.hl) p += '<span class="rozet hl">HL</span>';
     }
     return p + '</div>';
   }
 
   /* ---------- Uygulama durumu ---------- */
   var P = null, KOKEL = null, ZAMANLAYICI = null, TEMIZLE = null;
+  // Türkçe yardım düğmesi (İngilizce içerikli paketler): her ekranda aynı ayar
+  function trDugme() { return P && P.trYardim ? '<button class="tr-dugme" type="button" aria-pressed="' + !!depo.ayar.tr + '" title="Türkçe yardım">TR</button>' : ''; }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.tr-dugme') : null;
+    if (!b || !P) return;
+    depo.ayar.tr = !depo.ayar.tr; kaydet();
+    document.documentElement.classList.toggle('tr-acik', !!depo.ayar.tr);
+    Array.prototype.forEach.call(document.querySelectorAll('.tr-dugme'), function (x) { x.setAttribute('aria-pressed', String(!!depo.ayar.tr)); });
+  });
   function paketId() { var m = location.search.match(/[?&]p=([a-z0-9\-]+)/); return m ? m[1] : 'oabt'; }
 
   function dosyaYukle(yol) {
@@ -269,8 +291,23 @@
     return l;
   }
   function alanBul(p, aid) { for (var i = 0; i < p.alanlar.length; i++) if (p.alanlar[i].id === aid) return p.alanlar[i]; return null; }
-  function konuSorulari(k) { return (k.sorular || []).map(function (s) { return s.id; }); }
-  function konuUretecleri(k) { return Object.keys(D.uretec).filter(function (g) { return D.uretec[g].konu === k.id; }); }
+  function seviyeSL() { return !!(P && P.seviyeler && (depo.ayar.seviye || {})[P.id] === 'SL'); }
+  function uygun(x) { return !(x && x.hl && seviyeSL()); }
+  function seviyeBagla(sonra) {
+    $$('[data-sev]', KOKEL).forEach(function (b) {
+      b.addEventListener('click', function () {
+        depo.ayar.seviye = depo.ayar.seviye || {}; depo.ayar.seviye[P.id] = b.dataset.sev; kaydet();
+        $$('[data-sev]', KOKEL).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        if (sonra) sonra();
+      });
+    });
+  }
+  function seviyeSecici() {
+    var sv = (depo.ayar.seviye || {})[P.id] || 'HL';
+    return P.seviyeler.map(function (x) { return '<button class="cip" data-sev="' + x + '" aria-pressed="' + (sv === x) + '">' + x + '</button>'; }).join('');
+  }
+  function konuSorulari(k) { return (k.sorular || []).filter(uygun).map(function (s) { return s.id; }); }
+  function konuUretecleri(k) { return Object.keys(D.uretec).filter(function (g) { return D.uretec[g].konu === k.id && uygun(D.uretec[g]); }); }
   function konuIlerleme(k) {
     var ids = konuSorulari(k), cozulen = 0, dogru = 0;
     ids.forEach(function (id) { var s = depo.soru[id]; if (s) { cozulen++; if (s.s) dogru++; } });
@@ -287,8 +324,10 @@
   var SEKMELER = [['', 'Genel bakış'], ['dersler', 'Dersler'], ['sorular', 'Soru çöz'], ['denemeler', 'Denemeler'], ['gelisim', 'Gelişim'], ['plan', 'Çalışma planı']];
   function kabuk(aktif, icerik, odak) {
     var marka = RONYA ? '<span>Ronya <b>Kimya</b></span>' : '<span>kimya<b>med</b></span>';
+    var trAcik = !!(P.trYardim && depo.ayar.tr);
+    document.documentElement.classList.toggle('tr-acik', trAcik);
     var ust = '<header class="ust"><div class="ust-ic"><a class="marka" href="../index.html">' + marka + '</a>' +
-      '<span class="yol"><a href="index.html">Hazırlık</a> · ' + esc(P.kisa || P.ad) + '</span></div>';
+      '<span class="yol"><a href="index.html">Hazırlık</a> · ' + esc(P.kisa || P.ad) + '</span>' + trDugme() + '</div>';
     if (!odak) {
       var ekstra = (P.sekmeler || []), gizle = P.gizle || [];
       ust += '<nav class="sekmeler" aria-label="Bölümler">' + SEKMELER.filter(function (s) { return gizle.indexOf(s[0]) < 0; }).concat(ekstra).map(function (s) {
@@ -329,10 +368,12 @@
     h += '<div class="sayac">';
     if (gun != null && gun >= 0) h += '<div><b>' + gun + '</b><span>gün kaldı · ' + tarihYaz(s.tarih) + '</span></div>';
     else if (s.tarihMetin) h += '<div><b>' + esc(s.tarihMetin[0]) + '</b><span>' + esc(s.tarihMetin[1]) + '</span></div>';
-    if (s.soru) h += '<div><b>' + s.soru + '</b><span>soru</span></div>';
-    if (s.sure) h += '<div><b>' + s.sure + '</b><span>dakika</span></div>';
+    if (s.sayac) s.sayac.forEach(function (x) { h += '<div><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>'; });
+    if (s.soru && !s.sayac) h += '<div><b>' + s.soru + '</b><span>soru</span></div>';
+    if (s.sure && !s.sayac) h += '<div><b>' + s.sure + '</b><span>dakika</span></div>';
     if (s.cezaMetin) h += '<div><b>' + esc(s.cezaMetin) + '</b><span>' + esc(s.cezaAlt || '') + '</span></div>';
     h += '</div></section>';
+    if (P.seviyeler) h += '<div class="kart seviye-kart"><div><b>Seviyen</b><div class="alt">' + esc(P.seviyeNot || '') + '</div></div><div class="satir">' + seviyeSecici() + '</div></div>';
 
     var son = depo.son[P.id];
     h += '<h2>Bugün</h2><div class="izgara">';
@@ -363,6 +404,7 @@
     if (P.analiz) h += '<p style="margin-top:16px"><a class="dugme" href="#/analiz">Çıkmış soru analizini aç</a></p>';
     h += '</main>';
     kabuk('', h);
+    seviyeBagla(function () { anaSayfa(); });
   }
 
   /* ---------- Dersler ---------- */
@@ -376,7 +418,7 @@
       ks.forEach(function (k) {
         var il = konuIlerleme(k);
         var u = konuUretecleri(k).length;
-        h += '<li><a href="#/konu/' + k.id + '"><span class="halka" style="--y:' + il.yuzde + '" data-y="' + il.yuzde + '"></span><span class="ad">' + esc(k.ad) + '<br><span class="bilgi">' + (k.sorular || []).length + ' soru' + (u ? ' · sınırsız üretim' : '') + ' · ' + (k.kartlar || []).length + ' kart</span></span></a></li>';
+        h += '<li><a href="#/konu/' + k.id + '"><span class="halka" style="--y:' + il.yuzde + '" data-y="' + il.yuzde + '"></span><span class="ad">' + esc(k.ad) + (k.hl ? ' <span class="rozet hl">HL</span>' : '') + '<br><span class="bilgi">' + (k.sorular || []).length + ' soru' + (u ? ' · sınırsız üretim' : '') + ' · ' + (k.kartlar || []).length + ' kart</span></span></a></li>';
       });
       h += '</ul></section>';
     });
@@ -392,7 +434,8 @@
     depo.son[P.id] = { url: '#/konu/' + k.id, ad: k.ad }; kaydet();
     var a = alanBul(P, k.alan) || { ad: '' };
     var ks = paketKonulari(P), sira = ks.indexOf(k);
-    var h = '<main><div class="bas"><div><div class="ust-etiket">' + esc(a.ad) + '</div><h1>' + esc(k.ad) + '</h1>' + (k.giris ? '<p class="alt">' + B(k.giris) + '</p>' : '') + '</div></div>';
+    var h = '<main><div class="bas"><div><div class="ust-etiket">' + esc(a.ad) + '</div><h1>' + esc(k.ad) + (k.hl ? ' <span class="rozet hl">HL</span>' : '') + '</h1>' + (k.giris ? '<p class="alt">' + CF(k.giris) + '</p>' : '') + '</div></div>';
+    if (P.trYardim) h += '<p class="alt tr-ipucu">Anlatım İngilizce. Türkçesini her maddenin altında görmek için üstteki <b>TR</b> düğmesine dokun.</p>';
     var ok = ((P.onkosul || {})[k.id] || []).filter(function (x) { return D.konu[x]; });
     if (ok.length) h += '<div class="onkosul"><span class="alt">Önce bunları bil:</span>' + ok.map(function (x) { return '<a class="cip" href="#/konu/' + x + '">' + esc(D.konu[x].ad) + '</a>'; }).join('') + '</div>';
     h += '<nav class="konu-nav">' + [['ozet', 'Özet', k.ozet], ['formul', 'Formüller', k.formuller], ['dikkat', 'Dikkat', k.tuzaklar], ['ornek', 'Çözümlü örnekler', k.ornekler], ['kart', 'Tekrar kartları', k.kartlar], ['soru', 'Sorular', true]]
@@ -400,21 +443,21 @@
       .map(function (x) { return '<a class="cip" href="#k-' + x[0] + '" data-kaydir="k-' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>';
     if (k.ozet && k.ozet.length) {
       h += '<section id="k-ozet"><h2>Özet</h2><div class="kart">' + k.ozet.map(function (b) {
-        return '<div class="ozet-blok">' + (b.b ? '<h3>' + B(b.b) + '</h3>' : '') + '<ul class="maddeler">' + b.m.map(function (x) { return '<li>' + B(x) + '</li>'; }).join('') + '</ul></div>';
+        return '<div class="ozet-blok">' + (b.b ? '<h3>' + B(b.b) + (b.hl ? ' <span class="rozet hl">HL</span>' : '') + '</h3>' : '') + '<ul class="maddeler">' + b.m.map(function (x) { return '<li>' + CF(x) + '</li>'; }).join('') + '</ul></div>';
       }).join('') + '</div></section>';
     }
     if (k.formuller && k.formuller.length) {
       h += '<section id="k-formul"><h2>Formüller</h2><div class="izgara">' + k.formuller.map(function (f) {
-        return '<div class="formul-kart"><div class="fad">' + B(f[0]) + '</div><div class="f">' + B(f[1]) + '</div>' + (f[2] ? '<div class="fnot">' + B(f[2]) + '</div>' : '') + '</div>';
+        return '<div class="formul-kart"><div class="fad">' + B(f[0]) + '</div><div class="f">' + B(f[1]) + '</div>' + (f[2] ? '<div class="fnot">' + B(f[2]) + (f[3] ? '<span class="tr">' + B(f[3]) + '</span>' : '') + '</div>' : '') + '</div>';
       }).join('') + '</div></section>';
     }
     if (k.tuzaklar && k.tuzaklar.length) {
-      h += '<section id="k-dikkat"><h2>Dikkat</h2><div class="tuzak"><ul class="maddeler">' + k.tuzaklar.map(function (x) { return '<li>' + B(x) + '</li>'; }).join('') + '</ul></div></section>';
+      h += '<section id="k-dikkat"><h2>Dikkat</h2><div class="tuzak"><ul class="maddeler">' + k.tuzaklar.map(function (x) { return '<li>' + CF(x) + '</li>'; }).join('') + '</ul></div></section>';
     }
     if (k.ornekler && k.ornekler.length) {
       h += '<section id="k-ornek"><h2>Çözümlü örnekler</h2>' + k.ornekler.map(function (o, i) {
-        return '<div class="ornek" data-ornek="' + i + '"><div class="ob">Örnek ' + (i + 1) + '</div><div class="soru-metin">' + B(o.m) + '</div>' +
-          '<ol class="adimlar">' + o.a.map(function (x) { return '<li class="kapali">' + B(x) + '</li>'; }).join('') + '</ol>' +
+        return '<div class="ornek" data-ornek="' + i + '"><div class="ob">Örnek ' + (i + 1) + '</div><div class="soru-metin">' + B(o.m) + '</div>' + (o.mt ? '<div class="tr">' + B(o.mt) + '</div>' : '') +
+          '<ol class="adimlar">' + o.a.map(function (x) { return '<li class="kapali">' + CF(x) + '</li>'; }).join('') + '</ol>' +
           (o.c ? '<div class="sonuc-cevap gizli">' + B(o.c) + '</div>' : '') +
           '<div class="satir" style="margin-top:10px"><button class="dugme kucuk" data-adim>Sonraki adım</button><button class="dugme kucuk" data-hepsi>Çözümün tamamı</button></div></div>';
       }).join('') + '</section>';
@@ -423,7 +466,7 @@
       h += '<section id="k-kart"><h2>Tekrar kartları</h2><div class="kart"><p class="alt" style="margin-top:0">' + k.kartlar.length + ' kart. Kartı çevir, sonra ne kadar iyi bildiğini işaretle; zorlandığın kart daha sık gelir.</p><a class="dugme ana" href="#/kartlar/' + k.id + '">Kartlara başla</a></div></section>';
     }
     var qs = konuSorulari(k), gs = konuUretecleri(k);
-    h += '<section id="k-soru"><h2>Sorular</h2><div class="kart"><p class="alt" style="margin-top:0">' + qs.length + ' hazır soru' + (gs.length ? ' ve ' + gs.length + ' soru tipi için sınırsız üretim (her seferinde yeni sayılarla)' : '') + '.</p><div class="satir">' +
+    h += '<section id="k-soru"><h2>Sorular</h2><div class="kart">' + (k.hl && seviyeSL() ? '<p class="alt" style="margin-top:0">Bu konu yalnız HL müfredatında. Sorularını görmek için Genel bakış ya da Soru çöz sayfasında seviyeni HL yap.</p>' : '') + '<p class="alt" style="margin-top:0">' + qs.length + ' hazır soru' + (gs.length ? ' ve ' + gs.length + ' soru tipi için sınırsız üretim (her seferinde yeni sayılarla)' : '') + '.</p><div class="satir">' +
       (qs.length ? '<button class="dugme ana" data-coz="calisma">Konu testini çöz</button>' : '') +
       (gs.length ? '<button class="dugme" data-coz="uret">Sınırsız pratik</button>' : '') +
       (qs.length ? '<a class="dugme" href="yazdir.html?p=' + P.id + '&konu=' + k.id + '" target="_blank" rel="noopener">Kâğıtta çöz (PDF)</a>' : '') + '</div></div></section>';
@@ -518,6 +561,7 @@
     var h = '<main><div class="bas"><div><h1>Soru çöz</h1><p class="alt">İstediğin karışımı seç. Çalışma modunda çözüm hemen gelir; sınav modunda süre tutulur, sonuçlar sonda.</p></div></div><div class="kart filtre">';
     h += '<div class="grup"><b>Alan</b><div class="satir">' + P.alanlar.map(function (a) { return '<button class="cip" data-alan="' + a.id + '" aria-pressed="' + (ayar.alanlar.indexOf(a.id) >= 0) + '">' + esc(a.ad) + '</button>'; }).join('') + '</div></div>';
     h += '<div class="grup"><b>Konu (isteğe bağlı)</b><select id="f-konu"><option value="">Seçili alanlardaki bütün konular</option>' + paketKonulari(P).map(function (k) { return '<option value="' + k.id + '"' + (ayar.konu === k.id ? ' selected' : '') + '>' + esc(k.ad) + '</option>'; }).join('') + '</select></div>';
+    if (P.seviyeler) h += '<div class="grup"><b>Seviye</b><div class="satir">' + seviyeSecici() + '<span class="alt">' + esc(P.seviyeNot || '') + '</span></div></div>';
     h += '<div class="grup"><b>Zorluk</b><div class="satir">' + [1, 2, 3].map(function (z) { return '<button class="cip" data-z="' + z + '" aria-pressed="' + (ayar.z.indexOf(z) >= 0) + '">' + ZORLUK[z][0] + '</button>'; }).join('') + '</div></div>';
     h += '<div class="grup"><b>Hangi sorular</b><div class="satir">' + [['hepsi', 'Hepsi'], ['yeni', 'Çözmediklerim'], ['yanlis', 'Yanlışlarım'], ['isaret', 'İşaretlediklerim']].map(function (x) { return '<button class="cip" data-kaynak="' + x[0] + '" aria-pressed="' + (ayar.kaynak === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
     h += '<div class="grup"><b>Soru sayısı</b><div class="satir">' + [10, 20, 30, 50].map(function (n) { return '<button class="cip" data-sayi="' + n + '" aria-pressed="' + (ayar.sayi === n) + '">' + n + '</button>'; }).join('') + '</div></div>';
@@ -536,6 +580,7 @@
       var refs = [];
       konular.forEach(function (k) {
         (k.sorular || []).forEach(function (q) {
+          if (!uygun(q)) return;
           if (ayar.z.length && ayar.z.indexOf(q.z || 2) < 0) return;
           var st = depo.soru[q.id];
           if (ayar.kaynak === 'yeni' && st) return;
@@ -557,6 +602,7 @@
     $$('[data-z]', KOKEL).forEach(function (b) { b.addEventListener('click', function () { var z = +b.dataset.z, i = ayar.z.indexOf(z); if (i >= 0) ayar.z.splice(i, 1); else ayar.z.push(z); b.setAttribute('aria-pressed', i < 0); sakla(); }); });
     function tekli(sel, alan, sayi) { $$(sel, KOKEL).forEach(function (b) { b.addEventListener('click', function () { $$(sel, KOKEL).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', 'true'); ayar[alan] = sayi ? +b.dataset[alan] : b.dataset[alan]; sakla(); }); }); }
     tekli('[data-kaynak]', 'kaynak'); tekli('[data-sayi]', 'sayi', true); tekli('[data-mod]', 'mod');
+    seviyeBagla(bilgi);
     $('#f-konu', KOKEL).addEventListener('change', function (e) { ayar.konu = e.target.value; sakla(); });
     $('#f-uret', KOKEL).addEventListener('change', function (e) { ayar.uret = e.target.checked; sakla(); });
     bilgi();
@@ -588,7 +634,7 @@
     function durdur() { st.gecen = gecen(); gecenBas = st.gecen; basla = Date.now(); kaydet(); }
     function ciz() {
       var i = st.simdi, q = sorular[i];
-      var h = '<div class="oturum-ust"><div class="ic"><button class="dugme kucuk" id="o-cik">Çık</button><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(ayar.baslik) + '</b>' +
+      var h = '<div class="oturum-ust"><div class="ic"><button class="dugme kucuk" id="o-cik">Çık</button><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(ayar.baslik) + '</b>' + trDugme() +
         (st.sure ? '<span class="sure" id="o-sure">' + sureYaz(st.sure - gecen()) + '</span>' : '<span class="sure" id="o-sure">' + sureYaz(gecen()) + '</span>') +
         (st.mod !== 'calisma' ? '<button class="dugme kucuk koyu" id="o-bitir">Bitir</button>' : '') + '</div></div><div class="oturum">';
       if (!q) { h += '<div class="kart">Bu soru yüklenemedi.</div>'; }
@@ -712,7 +758,7 @@
     var sorular = st.refs.map(soruAl);
     var s = st.sonuc || sonucHesapla(st, sorular);
     var h = '<main><div class="bas"><div><div class="ust-etiket">Sonuç</div><h1>' + esc(ayar.baslik) + '</h1><p class="alt">Geçen süre: ' + sureMetin(s.sure) + (st.sure ? ' · sınav süresi ' + sureMetin(st.sure) : '') + '</p></div></div>';
-    h += '<div class="sonuc-kahraman"><div class="olgu"><b>' + H.sayi(s.net, 2) + '</b><span>net</span></div><div class="olgu"><b style="color:var(--yesil)">' + s.d + '</b><span>doğru</span></div><div class="olgu"><b style="color:var(--kirmizi)">' + s.y + '</b><span>yanlış</span></div><div class="olgu"><b>' + s.b + '</b><span>boş</span></div></div>';
+    h += '<div class="sonuc-kahraman"><div class="olgu"><b>' + H.sayi(s.net, 2) + '</b><span>' + esc(terim('net', 'net')) + '</span></div><div class="olgu"><b style="color:var(--yesil)">' + s.d + '</b><span>doğru</span></div><div class="olgu"><b style="color:var(--kirmizi)">' + s.y + '</b><span>yanlış</span></div><div class="olgu"><b>' + s.b + '</b><span>boş</span></div></div>';
     h += '<h2>Alanlara göre</h2><div class="tablo-sar"><table class="tablo"><thead><tr><th>Alan</th><th>Soru</th><th>D</th><th>Y</th><th>B</th><th>Net</th></tr></thead><tbody>';
     P.alanlar.forEach(function (a) {
       var x = s.alan[a.id]; if (!x) return;
@@ -765,7 +811,7 @@
   function denemelerSayfa() {
     var l = D.deneme[P.id] || [];
     var s = P.sinav || {};
-    var h = '<main><div class="bas"><div><h1>' + esc(terim('denemeler', 'Denemeler')) + '</h1><p class="alt">' + (s.soru ? s.soru + ' soru · ' + s.sure + ' dakika · ' + esc(s.cezaMetin || '') + '. ' : '') + esc(terim('denemeAciklama', 'Her deneme sınavdaki alan dağılımına uyar; bitirince alan alan netini ve soru soru çözümleri görürsün.')) + '</p></div></div>';
+    var h = '<main><div class="bas"><div><h1>' + esc(terim('denemeler', 'Denemeler')) + '</h1><p class="alt">' + (s.soru && !s.sayac ? s.soru + ' soru · ' + s.sure + ' dakika · ' + esc(s.cezaMetin || '') + '. ' : '') + esc(terim('denemeAciklama', 'Her deneme sınavdaki alan dağılımına uyar; bitirince alan alan netini ve soru soru çözümleri görürsün.')) + '</p></div></div>';
     if (!l.length) h += '<div class="kart bos-durum">Denemeler hazırlanıyor.</div>';
     h += '<div class="izgara">';
     l.forEach(function (d, i) {
@@ -782,12 +828,13 @@
   }
   function karmaKur() {
     var r = R(Date.now() % 1000003), refs = [], t = Date.now() % 100000;
-    (P.sinav.dagilim || []).forEach(function (x) {
+    var sl = seviyeSL();
+    ((sl && P.sinav.dagilimSL) || P.sinav.dagilim || []).forEach(function (x) {
       var a = alanBul(P, x[0]); if (!a) return;
       var konular = a.konular.filter(function (id) { return D.konu[id]; });
-      var havuz = []; konular.forEach(function (k) { (D.konu[k].sorular || []).forEach(function (q) { havuz.push(q.id); }); });
+      var havuz = []; konular.forEach(function (k) { (D.konu[k].sorular || []).forEach(function (q) { if (uygun(q)) havuz.push(q.id); }); });
       var yeni = havuz.filter(function (id) { return !depo.soru[id]; }), eski = havuz.filter(function (id) { return depo.soru[id]; });
-      var gl = Object.keys(D.uretec).filter(function (g) { return konular.indexOf(D.uretec[g].konu) >= 0; });
+      var gl = Object.keys(D.uretec).filter(function (g) { return konular.indexOf(D.uretec[g].konu) >= 0 && uygun(D.uretec[g]); });
       var uretSay = Math.min(gl.length, Math.round(x[1] * 0.3));
       var hazir = r.karistir(yeni).concat(r.karistir(eski)).slice(0, x[1] - uretSay);
       var gsec = r.karistir(gl).slice(0, x[1] - hazir.length).map(function (g, i) { return g + '#' + (t + refs.length * 7 + i * 37); });
@@ -795,7 +842,7 @@
       hepsi.sort(function (p, q) { return konular.indexOf(soruAl(p).konu) - konular.indexOf(soruAl(q).konu); });
       refs = refs.concat(hepsi);
     });
-    depo.oturum[P.id] = { baslik: terim('karma', 'Karma deneme'), refs: refs, mod: 'sinav', sure: (P.sinav.sure || 90) * 60, cevap: {}, goster: {}, isaret: {}, simdi: 0, gecen: 0, bitti: false, gruplu: true };
+    depo.oturum[P.id] = { baslik: terim('karma', 'Karma deneme'), refs: refs, mod: 'sinav', sure: ((sl && P.sinav.sureSL) || P.sinav.sure || 90) * 60, cevap: {}, goster: {}, isaret: {}, simdi: 0, gecen: 0, bitti: false, gruplu: true };
     kaydet(); git('#/coz');
   }
   function denemeSayfa(no, sonucMu) {
@@ -1003,7 +1050,7 @@
     var basla = Date.now(), gecenBas = st.gecen || 0;
     function gecen() { return gecenBas + (Date.now() - basla) / 1000; }
     function durdur() { st.gecen = gecen(); gecenBas = st.gecen; basla = Date.now(); kaydet(); }
-    var h = '<div class="oturum-ust"><div class="ic"><button class="dugme kucuk" id="o-cik">Çık</button><b class="oturum-baslik">' + esc(y.ad) + '</b><span class="sure" id="o-sure">' + sureYaz(st.sure - gecen()) + '</span><button class="dugme kucuk koyu" id="o-bitir">Bitir</button></div></div><div class="oturum">';
+    var h = '<div class="oturum-ust"><div class="ic"><button class="dugme kucuk" id="o-cik">Çık</button><b class="oturum-baslik">' + esc(y.ad) + '</b>' + trDugme() + '<span class="sure" id="o-sure">' + sureYaz(st.sure - gecen()) + '</span><button class="dugme kucuk koyu" id="o-bitir">Bitir</button></div></div><div class="oturum">';
     if (y.sabitler) h += '<div class="kart sabitler">' + B(y.sabitler) + '</div>';
     y.problemler.forEach(function (p, i) { h += problemHTML(p, i, false); });
     h += '<p class="alt" style="text-align:center">Bitirdiğinde model çözümler açılır.</p><div class="satir" style="justify-content:center"><button class="dugme ana" id="o-bitir2">Bitir ve puanla</button></div></div>';
@@ -1159,7 +1206,7 @@
     if (!st) return sureliBaslat(o, k, 'o');
     if (st.bitti) return arsivOptikSonuc(o, st);
     var n = st.soru || o.optik.soru, g = '<div class="kart"><p class="alt" style="margin-top:0">Seçtiğin şıkka yeniden dokunursan işaret kalkar.</p><div class="optik-dijital">';
-    for (var i = 0; i < n; i++) g += '<div class="od-satir"><b>' + (i + 1) + '</b>' + HARF.slice(0, 5).map(function (x, c) { return '<button class="od' + (st.cevap[i] === c ? ' secili' : '') + '" data-i="' + i + '" data-c="' + c + '" aria-label="' + (i + 1) + '. soru ' + x + '">' + x + '</button>'; }).join('') + '</div>';
+    for (var i = 0; i < n; i++) g += '<div class="od-satir"><b>' + (i + 1) + '</b>' + HARF.slice(0, P.secenek || 5).map(function (x, c) { return '<button class="od' + (st.cevap[i] === c ? ' secili' : '') + '" data-i="' + i + '" data-c="' + c + '" aria-label="' + (i + 1) + '. soru ' + x + '">' + x + '</button>'; }).join('') + '</div>';
     g += '</div></div>';
     sureliEkran(o.ad, st, g, function () { arsivOptikSonuc(o, st); });
     $$('.od', KOKEL).forEach(function (b) {
@@ -1192,7 +1239,7 @@
         hucre += '<div class="oc ' + dur + '"><b>' + (i + 1) + '</b>' + (c != null ? HARF[c] : '–') + (dur === 'y' ? '<small>' + key + '</small>' : '') + '</div>';
       }
       st.net = d - y * ceza; st.d = d; st.y = y; st.b = b; kaydet();
-      $('#a-sonuc', KOKEL).innerHTML = '<div class="olgular" style="margin-top:14px"><div class="olgu"><b>' + H.sayi(st.net, 2) + '</b><span>net</span></div><div class="olgu"><b style="color:var(--yesil)">' + d + '</b><span>doğru</span></div><div class="olgu"><b style="color:var(--kirmizi)">' + y + '</b><span>yanlış</span></div><div class="olgu"><b>' + b + '</b><span>boş</span></div>' + (ip ? '<div class="olgu"><b>' + ip + '</b><span>iptal</span></div>' : '') + '</div><div class="kart" style="margin-top:12px"><div class="optik-sonuc">' + hucre + '</div><p class="alt" style="margin-bottom:0">Yeşil doğru, kırmızı yanlış (küçük harf doğru cevap), gri boş.</p></div>';
+      $('#a-sonuc', KOKEL).innerHTML = '<div class="olgular" style="margin-top:14px"><div class="olgu"><b>' + H.sayi(st.net, 2) + '</b><span>' + esc(terim('net', 'net')) + '</span></div><div class="olgu"><b style="color:var(--yesil)">' + d + '</b><span>doğru</span></div><div class="olgu"><b style="color:var(--kirmizi)">' + y + '</b><span>yanlış</span></div><div class="olgu"><b>' + b + '</b><span>boş</span></div>' + (ip ? '<div class="olgu"><b>' + ip + '</b><span>iptal</span></div>' : '') + '</div><div class="kart" style="margin-top:12px"><div class="optik-sonuc">' + hucre + '</div><p class="alt" style="margin-bottom:0">Yeşil doğru, kırmızı yanlış (küçük harf doğru cevap), gri boş.</p></div>';
     }
     inp.addEventListener('input', hesapla); hesapla();
     $('#a-sifirla', KOKEL).addEventListener('click', function () { modal('Sıfırlansın mı?', 'İşaretlerin ve süre silinir.', [{ ad: 'Vazgeç' }, { ad: 'Sıfırla', ana: true, f: function () { var kk = location.hash.split('/').pop(); delete depo.arsiv[P.id][kk]; kaydet(); yonlendir(); } }]); });
@@ -1304,6 +1351,7 @@
     KOKEL.innerHTML = '<main><p class="alt">Yükleniyor…</p></main>';
     dosyaYukle('veri/paket-' + pid + '.js').then(function () {
       P = D.paket[pid];
+      if (P) { document.documentElement.lang = P.dil || 'tr'; document.documentElement.classList.toggle('tr-acik', !!(P.trYardim && depo.ayar.tr)); }
       if (!P) throw new Error('paket yok');
       document.documentElement.setAttribute('data-paket', pid);
       document.title = P.ad + ' · Hazırlık';
