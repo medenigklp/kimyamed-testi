@@ -73,7 +73,7 @@ for (let n = mevcut.length; n < hedefSayi; n++) {
     secilen.forEach(x => sorular.push(x[1]));
   });
   if (eksik) { console.log('Uyarı: ' + no + '. denemede soru eksik kaldı.'); }
-  yeniler.push({ ad: no + '. Deneme', sorular });
+  yeniler.push({ ad: (P.denemeAdKalip || '{n}. Deneme').replace('{n}', no), sorular });
 }
 
 const hepsi = mevcut.concat(yeniler);

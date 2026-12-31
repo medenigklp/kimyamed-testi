@@ -49,6 +49,18 @@ body{background:#E9E4DE}
   .arac{display:none}
   #kagit{margin:0;padding:0;box-shadow:none;max-width:none}
 }
+.pproblem{margin:0 0 7mm;break-inside:auto}
+.pproblem .pp-bas{display:flex;align-items:baseline;gap:4mm;border-bottom:1pt solid #000;padding-bottom:1.2mm;margin-bottom:2.5mm;break-after:avoid}
+.pproblem .pp-bas b{font-size:12pt}
+.pproblem .pp-bas span{margin-left:auto;font-size:9.6pt;white-space:nowrap}
+.pproblem .pbolum{display:flex;gap:2.5mm;margin:2.5mm 0 0;break-inside:avoid}
+.pproblem .pbolum .bp{font-size:9pt;color:#333;white-space:nowrap}
+.cevap-yer{height:34mm;border:.6pt dashed #999;border-radius:2mm;margin:2mm 0 1mm 6mm}
+.pcoz-problem{margin:0 0 5mm}
+.pcoz-problem h3{font-size:11pt;margin:0 0 1.5mm;border-bottom:.8pt solid #000;padding-bottom:1mm;break-after:avoid}
+.pcoz-bolum{margin:0 0 2.5mm;break-inside:avoid;font-size:9.8pt}
+.pcoz-bolum .olc{color:#333;font-size:9pt;margin-top:1mm}
+.psabit{border:.6pt solid #999;border-radius:2mm;padding:2mm 3mm;font-size:9pt;margin:0 0 4mm}
 @media screen and (max-width:820px){#kagit{padding:6mm 5mm;margin:8px}.kitapcik,.cozumler{column-count:1}}
 </style>
 <script>window.HZ = { SURUM: '1' };</script>
@@ -80,6 +92,8 @@ body{background:#E9E4DE}
     document.documentElement.setAttribute('data-paket', pid);
     return Promise.all((P.dosyalar || []).map(H.dosyaYukle)).then(function () { return P; });
   }).then(function (P) {
+    var yno = +q.get('y') || 0;
+    if (yno) return yaziliKitapcik(P, yno);
     var refs, baslik, altMetin, sure;
     if (kid) {
       var k = D.konu[kid];
@@ -134,6 +148,42 @@ body{background:#E9E4DE}
   }).catch(function (e) {
     document.getElementById('kagit').innerHTML = '<p>Kitapçık hazırlanamadı: ' + Y.esc(e.message || e) + '</p>';
   });
+  function yaziliKitapcik(P, yno) {
+    var y = (D.yazili[pid] || [])[yno - 1];
+    if (!y) throw new Error('prova bulunamadı');
+    var toplam = 0; y.problemler.forEach(function (p) { p.bolumler.forEach(function (b) { toplam += b.p; }); });
+    var baslik = (P.kisa || P.ad) + ' · ' + y.ad;
+    document.title = baslik;
+    document.querySelector('.arac .ic').innerHTML = '<b>' + Y.esc(baslik) + '</b><span class="bosluk"></span>' +
+      '<label><input type="checkbox" data-b="kitapcik" checked>Problemler</label><label><input type="checkbox" data-b="yer" checked>Cevap boşlukları</label><label><input type="checkbox" data-b="cozum" checked>Çözümler ve puanlama</label><button class="dugme ana kucuk" id="yazdir">Yazdır / PDF</button>';
+    var h = '<section data-bolum="kitapcik"><div class="bas-blok"><div><h1>' + Y.esc(baslik) + '</h1><div class="alt">' + y.problemler.length + ' problem · ' + y.sure + ' dakika · toplam ' + toplam + ' puan. Çözümlerinizi adım adım yazınız; bilimsel hesap makinesi kullanılabilir.</div></div><div class="mk">' + marka + '</div></div>' +
+      '<div class="ad-satir"><span>Ad Soyad:</span><span>Tarih:</span><span>Puan:</span></div>';
+    if (y.sabitler) h += '<div class="psabit">' + H.bicim(y.sabitler) + '</div>';
+    y.problemler.forEach(function (p, i) {
+      var t = 0; p.bolumler.forEach(function (b) { t += b.p; });
+      h += '<div class="pproblem"><div class="pp-bas"><b>Problem ' + (i + 1) + '</b>' + Y.esc(p.b) + '<span>' + H.sayi(t, 1) + ' puan</span></div>' + (p.m ? '<div>' + H.bicim(p.m) + '</div>' : '');
+      p.bolumler.forEach(function (b) { h += '<div class="pbolum"><b>' + b.h + ')</b><div>' + H.bicim(b.m) + ' <span class="bp">(' + H.sayi(b.p, 1) + ' puan)</span></div></div><div class="cevap-yer" data-yer></div>'; });
+      h += '</div>';
+    });
+    h += '<div class="alt-not">' + marka + ' Hazırlık Merkezi · ' + Y.esc(P.ad) + '</div></section>';
+    h += '<section data-bolum="cozum" class="sayfa-kir"><div class="bolum-bas">Model çözümler ve puanlama · ' + Y.esc(y.ad) + '</div>';
+    y.problemler.forEach(function (p, i) {
+      h += '<div class="pcoz-problem"><h3>Problem ' + (i + 1) + ' · ' + Y.esc(p.b) + '</h3>';
+      p.bolumler.forEach(function (b) { h += '<div class="pcoz-bolum"><b>' + b.h + ') (' + H.sayi(b.p, 1) + ' puan)</b> ' + H.bicim(b.c) + (b.o ? '<div class="olc">Puanlama: ' + H.bicim(b.o) + '</div>' : '') + '</div>'; });
+      h += '</div>';
+    });
+    h += '</section>';
+    var kagit = document.getElementById('kagit');
+    kagit.innerHTML = h;
+    H.molCiz(kagit);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-b]'), function (c) {
+      c.addEventListener('change', function () {
+        if (c.dataset.b === 'yer') { Array.prototype.forEach.call(document.querySelectorAll('[data-yer]'), function (x) { x.style.display = c.checked ? '' : 'none'; }); return; }
+        var s = document.querySelector('[data-bolum="' + c.dataset.b + '"]'); if (s) s.style.display = c.checked ? '' : 'none';
+      });
+    });
+    document.getElementById('yazdir').addEventListener('click', function () { H.molCiz(kagit); setTimeout(function () { window.print(); }, 400); });
+  }
 })();
 </script>
 </body>

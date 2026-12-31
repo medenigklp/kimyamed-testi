@@ -34,7 +34,7 @@
   try { depo = JSON.parse(localStorage.getItem('hazirlik.v1') || '{}') || {}; } catch (e) { }
   var paketler = [
     { id: 'oabt', ad: 'ÖABT Kimya', ust: 'Öğretmenlik Alan Bilgisi Testi', alt: '2027 ÖABT 9 Mayıs 2027 Pazar. 50 soru, 90 dakika; Temel, Analitik, Anorganik, Organik ve Fizikokimya.', hazir: true },
-    { id: 'olimpiyat', ad: 'Kimya Olimpiyatı', ust: 'TÜBİTAK 1. ve 2. aşama · IChO', alt: '32 soruluk 100 dakikalık 1. aşama provaları, yazılı 2. aşama ve 5 saatlik IChO teori provaları, madalya programı.', hazir: false },
+    { id: 'olimpiyat', ad: 'Kimya Olimpiyatı', ust: 'TÜBİTAK 1. ve 2. aşama · IChO', alt: '21 konu, 1. aşama biçiminde provalar (32 soru, 100 dk), puanlamalı yazılı provalar, resmî kitapçıklarla süreli çalışma ve 12 haftalık madalya programı.', hazir: true, deneme: 'prova' },
     { id: 'universite', ad: 'Üniversite Kimyası', ust: 'Vize · final · bütünleme', alt: 'Genel, Analitik, Anorganik, Organik, Fizikokimya, Enstrümantal Analiz ve Biyokimya dersleri; klasik sınav provaları.', hazir: false },
     { id: 'ib', ad: 'IB Kimya', ust: 'SL ve HL', alt: 'İngilizce ders, tek dokunuşla Türkçe açıklama; Paper 1 ve Paper 2 süreli denemeleri.', hazir: false },
     { id: 'tus', ad: 'Tıp ve TUS', ust: 'Temel ve klinik bilimler', alt: 'Kurul provaları ve TUS denemeleri.', hazir: false }
@@ -46,7 +46,7 @@
     Object.keys(depo.deneme || {}).forEach(function (k) { if (k.indexOf(p.id + '-') === 0 && depo.deneme[k].bitti) biten++; });
     var etiket = p.hazir ? '<span class="rozet vurgu">Açık</span>' : '<span class="rozet">Hazırlanıyor</span>';
     var ic = '<div class="satir"><span class="ust-etiket">' + esc(p.ust) + '</span><span class="bosluk"></span>' + etiket + '</div><h2>' + esc(p.ad) + '</h2><p class="alt" style="margin:0">' + esc(p.alt) + '</p>' +
-      (p.hazir && biten ? '<div class="say"><span><b>' + biten + '</b> deneme bitti</span></div>' : '');
+      (p.hazir && biten ? '<div class="say"><span><b>' + biten + '</b> ' + (p.deneme || 'deneme') + ' bitti</span></div>' : '');
     h += p.hazir ? '<a class="kart paket-kart" data-paket="' + p.id + '" href="paket.html?p=' + p.id + '">' + ic + '</a>' : '<div class="kart paket-kart yakinda" data-paket="' + p.id + '">' + ic + '</div>';
   });
   document.getElementById('paketler').innerHTML = h;
