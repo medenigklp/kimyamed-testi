@@ -31,7 +31,7 @@ sub,sup{font-size:.72em;line-height:0}
 .ust .yol{font-size:13px;color:var(--gri);font-weight:600;padding-left:10px;border-left:1px solid var(--cizgi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ust .yol a{color:inherit;text-decoration:none}
 .ust .sag{margin-left:auto;display:flex;gap:8px;align-items:center}
-.sekmeler{max-width:1120px;margin:0 auto;display:flex;gap:4px;padding:0 12px;overflow-x:auto;scrollbar-width:none}
+.sekmeler{max-width:1120px;margin:0 auto;display:flex;gap:4px;padding:0 12px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--cizgi)}
 .sekmeler::-webkit-scrollbar{display:none}
 .sekmeler a{flex:0 0 auto;padding:10px 12px 11px;text-decoration:none;color:var(--gri);font-weight:700;font-size:14.5px;border-bottom:2.5px solid transparent}
 .sekmeler a[aria-current="page"]{color:var(--murekkep);border-color:var(--vurgu)}
@@ -98,7 +98,7 @@ h3{font-size:17px;margin:18px 0 8px}
 .cubuk i{display:block;height:100%;background:var(--vurgu);border-radius:99px}
 
 /* Konu sayfası */
-.konu-nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none;position:sticky;top:57px;z-index:5;background:var(--kagit)}
+.konu-nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none;position:sticky;top:var(--ust-h,57px);z-index:5;background:var(--kagit)}
 .konu-nav::-webkit-scrollbar{display:none}
 .konu-nav>*{white-space:nowrap;flex:0 0 auto;text-decoration:none;border-radius:999px;padding:7px 13px}
 .ozet-blok{margin:0 0 14px}
@@ -195,7 +195,7 @@ mol svg,.mol svg{display:block;max-width:100%;height:auto}
 .gezgin button.y{background:var(--kirmizi-y);border-color:var(--kirmizi);color:var(--kirmizi)}
 .gezgin-baslik{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gri);margin:12px 0 6px}
 .cekmece{position:fixed;inset:0;z-index:60;display:flex;justify-content:flex-end;background:rgba(20,17,15,.35)}
-.cekmece .ic{width:min(420px,100%);height:100%;background:var(--kagit);overflow:auto;padding:16px}
+.cekmece .ic{width:min(420px,100%);height:100%;background:var(--kagit);overflow:auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .modal{position:fixed;inset:0;z-index:70;background:rgba(20,17,15,.45);display:grid;place-items:center;padding:16px}
 .modal .ic{background:var(--beyaz);border-radius:20px;padding:20px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .modal h3{margin-top:0}
@@ -312,3 +312,13 @@ h3 .rozet.hl,h1 .rozet.hl{vertical-align:3px;font-size:11px}
  .secenekler.s4-22{grid-template-columns:1fr}
 }
 .oturum-ust .tr-dugme{margin-left:0;padding:4px 10px}
+
+/* Ana ekrana eklenmiş uygulamada (iPhone, şeffaf durum çubuğu) üst çubuklar saatin ve çentiğin altında kalmasın */
+.ust{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.oturum-ust{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+/* Her sayfada görünür geri düğmesi */
+.ust .geri{flex:none;display:inline-flex;align-items:center;gap:2px;height:40px;min-width:40px;padding:0 10px 0 6px;margin-left:-4px;border-radius:12px;border:1px solid var(--cizgi);background:var(--beyaz);color:var(--murekkep);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
+.ust .geri svg{width:20px;height:20px;flex:none}
+.ust .geri:hover,.ust .geri:active{background:var(--krem)}
+@media (max-width:520px){.ust-ic{gap:8px;padding-left:12px;padding-right:12px}.ust .marka span{font-size:17px}.ust .yol{min-width:0;padding-left:8px}}
+@media (max-width:359px){.ust .geri span{display:none}.ust .geri{padding:0;justify-content:center}}

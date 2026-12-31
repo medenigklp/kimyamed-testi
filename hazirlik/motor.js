@@ -326,8 +326,10 @@
     var marka = RONYA ? '<span>Ronya <b>Kimya</b></span>' : '<span>kimya<b>med</b></span>';
     var trAcik = !!(P.trYardim && depo.ayar.tr);
     document.documentElement.classList.toggle('tr-acik', trAcik);
-    var ust = '<header class="ust"><div class="ust-ic"><a class="marka" href="../index.html">' + marka + '</a>' +
-      '<span class="yol"><a href="index.html">Hazırlık</a> · ' + esc(P.kisa || P.ad) + '</span>' + trDugme() + '</div>';
+    var gh = geriHedef();
+    var ust = '<header class="ust"><div class="ust-ic"><a class="geri" href="' + gh[0] + '" aria-label="Geri: ' + esc(gh[1]) + '">' + GERI_SVG + '<span>' + esc(gh[1]) + '</span></a><a class="marka" href="../index.html">' + marka + '</a>' +
+      '<span class="yol"><a href="index.html">Hazırlık</a> · ' + esc(P.kisa || P.ad) + '</span>' + trDugme() + '</div></header>';
+    // Sekmeler üst çubuğun dışında: sayfa kaydırılınca kaybolur, geri düğmeli üst çubuk ekranda kalır
     if (!odak) {
       var ekstra = (P.sekmeler || []), gizle = P.gizle || [];
       ust += '<nav class="sekmeler" aria-label="Bölümler">' + SEKMELER.filter(function (s) { return gizle.indexOf(s[0]) < 0; }).concat(ekstra).map(function (s) {
@@ -335,11 +337,30 @@
         return '<a href="#/' + s[0] + '"' + (aktif === s[0] ? ' aria-current="page"' : '') + '>' + ad + '</a>';
       }).join('') + '</nav>';
     }
-    ust += '</header>';
     KOKEL.innerHTML = ust + icerik;
     molCiz(KOKEL);
+    ustYukseklik();
     window.scrollTo(0, 0);
   }
+  var GERI_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+  // Geri düğmesinin gideceği yer: sayfanın mantıksal üst sayfası (tarayıcı geçmişi olmasa da çalışır)
+  function geriHedef() {
+    var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
+    if (!p[0]) return ['index.html', 'Hazırlık'];
+    if (p[0] === 'konu') return ['#/dersler', 'Dersler'];
+    if (p[0] === 'kartlar' && p[1]) return ['#/konu/' + p[1], 'Konu'];
+    if (p[0] === 'deneme') return ['#/denemeler', kisaAd(terim('denemeler', 'Denemeler'), 'Denemeler')];
+    if (p[0] === 'yazili' && p[1]) return ['#/yazili', kisaAd(terim('yazililar', 'Yazılı provalar'), 'Provalar')];
+    if (p[0] === 'arsiv' && p[1]) return ['#/arsiv', 'Arşiv'];
+    return ['#/', 'Genel bakış'];
+  }
+  function kisaAd(ad, yedek) { return ad.length > 16 ? yedek : ad; }
+  // Yapışkan alt menünün (konu içi kısayollar) üst çubuğun hemen altında durması için yüksekliği ölç
+  function ustYukseklik() {
+    var u = KOKEL && KOKEL.querySelector('.ust');
+    if (u) document.documentElement.style.setProperty('--ust-h', u.offsetHeight + 'px');
+  }
+  window.addEventListener('resize', function () { ustYukseklik(); });
 
   function modal(baslik, metin, dugmeler) {
     var m = document.createElement('div'); m.className = 'modal';
