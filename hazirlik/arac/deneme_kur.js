@@ -18,8 +18,44 @@ yukle('veri/paket-' + pid + '.js');
 const H = window.HZ, D = H.veri, P = D.paket[pid];
 const denemeDosya = 'veri/' + pid + '-denemeler.js';
 P.dosyalar.filter(f => f !== denemeDosya).forEach(yukle);
+H.alanEsle(P);
 let mevcut = [];
 if (fs.existsSync(KOK + denemeDosya)) { yukle(denemeDosya); mevcut = D.deneme[pid] || []; }
+if (P.dersDenemesi) { dersDenemeleri(); process.exit(0); }
+// Ders başına deneme: her alandan (ders) bir deneme; var olanlar korunur
+function dersDenemeleri() {
+  const n = P.dersDenemesi.soru, yeni = mevcut.slice();
+  const harfH = id => D.soru[id].d;
+  P.alanlar.forEach((alan, ai) => {
+    if (ai < mevcut.length) return;
+    const konular = alan.konular.filter(k => D.konu[k]);
+    const kuyruk = konular.map(k => (D.konu[k].sorular || []).map(q => q.id));
+    const harf = [0, 0, 0, 0, 0], secilen = [];
+    let k = 0, bos = 0;
+    while (secilen.length < n && bos < konular.length * 2) {
+      const q = kuyruk[k];
+      if (q.length) {
+        let iyi = 0, iyiP = 1e9; q.forEach((id, i) => { const p = harf[harfH(id)] * 100 + i; if (p < iyiP) { iyiP = p; iyi = i; } });
+        const id = q.splice(iyi, 1)[0]; secilen.push([k, id]); harf[harfH(id)]++; bos = 0;
+      } else bos++;
+      k = (k + 1) % konular.length;
+    }
+    const gl = Object.keys(D.uretec).filter(g => konular.includes(D.uretec[g].konu));
+    let t = 0;
+    while (secilen.length < n && gl.length && t < n * 3) {
+      const g = gl[t % gl.length], hedef = harf.indexOf(Math.min.apply(null, harf));
+      let s = (ai + 1) * 1000 + t * 13 + 1, dn = 0; while (H.uret(g, s).d !== hedef && dn < 40) { s++; dn++; }
+      secilen.push([konular.indexOf(D.uretec[g].konu), { g, s }]); harf[H.uret(g, s).d]++; t++;
+    }
+    secilen.sort((a, b) => a[0] - b[0]);
+    yeni.push({ ad: alan.ad + ' · ders denemesi', sure: P.dersDenemesi.sure, sorular: secilen.map(x => x[1]) });
+    console.log(alan.ad, secilen.length, 'soru, harf', harf.join('/'));
+  });
+  function ref(r) { return typeof r === 'string' ? "'" + r + "'" : "{ g: '" + r.g + "', s: " + r.s + ' }'; }
+  let c = '/* ' + P.ad + ' ders denemeleri — arac/deneme_kur.js ile kuruldu. Sırayı değiştirme. */\n';
+  c += "HZ.denemeTanim('" + pid + "', [\n" + yeni.map(d => '  { ad: ' + JSON.stringify(d.ad) + (d.sure ? ', sure: ' + d.sure : '') + ', sorular: [\n    ' + d.sorular.map(ref).join(',\n    ') + '\n  ] }').join(',\n') + '\n]);\n';
+  fs.writeFileSync(KOK + denemeDosya, c);
+}
 
 const kullanilan = new Set();
 mevcut.forEach(d => d.sorular.forEach(r => { if (typeof r === 'string') kullanilan.add(r); }));

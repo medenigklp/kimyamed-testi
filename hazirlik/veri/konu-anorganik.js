@@ -220,7 +220,7 @@ HZ.konuTanim({
     ] }
   ],
   formuller: [
-    [`KAKE`, `(−0,4 n_{t_{2g}} + 0,6 n_{e_g}) Δ_o`],
+    [`KAKE`, `(−0,4 n_{t2g} + 0,6 n_{eg}) Δ_o`],
     [`Manyetik moment`, `μ = √(n(n + 2)) BM`],
     [`Yarılma enerjisi`, `Δ_o = [[hc N_A|λ]]`],
     [`Dörtyüzlü`, `Δ_t ≈ [[4|9]] Δ_o`]

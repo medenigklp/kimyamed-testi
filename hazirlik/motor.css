@@ -275,3 +275,19 @@ select,input[type=number],input[type=text]{font:inherit;border:1px solid var(--c
 .oc.iptal{opacity:.5}
 .oc small{display:block;font-size:11px;color:var(--yesil)}
 .hafta-plan h3 .rozet{vertical-align:middle}
+/* ---- sözlük, ön koşul ---- */
+.onkosul{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 12px}
+.onkosul .cip{text-decoration:none}
+.sozluk-ara{text-transform:none;letter-spacing:0;font-size:16px}
+.sozluk-liste{padding:6px 16px}
+.sz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--cizgi)}
+.sz:last-child{border-bottom:0}
+.sz .sz-en{color:var(--vurgu);font-weight:700}
+.sz .alt{grid-column:1 / -1;font-size:14px}
+.kart-cevir{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;min-height:220px;border:1px solid var(--cizgi);border-radius:20px;background:var(--beyaz);box-shadow:var(--golge);font:inherit;cursor:pointer;padding:20px;text-align:center;color:var(--murekkep)}
+.kart-cevir.acik{background:var(--vurgu-y)}
+.kc-on{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.kc-arka{display:flex;flex-direction:column;gap:6px;font-size:18px}
+.kc-arka b{color:var(--vurgu);font-size:22px}
+.kc-arka span{font-size:15px;color:var(--gri)}
+@media (max-width:560px){.sz{grid-template-columns:1fr}}

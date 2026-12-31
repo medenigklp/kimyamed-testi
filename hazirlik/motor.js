@@ -393,6 +393,8 @@
     var a = alanBul(P, k.alan) || { ad: '' };
     var ks = paketKonulari(P), sira = ks.indexOf(k);
     var h = '<main><div class="bas"><div><div class="ust-etiket">' + esc(a.ad) + '</div><h1>' + esc(k.ad) + '</h1>' + (k.giris ? '<p class="alt">' + B(k.giris) + '</p>' : '') + '</div></div>';
+    var ok = ((P.onkosul || {})[k.id] || []).filter(function (x) { return D.konu[x]; });
+    if (ok.length) h += '<div class="onkosul"><span class="alt">Önce bunları bil:</span>' + ok.map(function (x) { return '<a class="cip" href="#/konu/' + x + '">' + esc(D.konu[x].ad) + '</a>'; }).join('') + '</div>';
     h += '<nav class="konu-nav">' + [['ozet', 'Özet', k.ozet], ['formul', 'Formüller', k.formuller], ['dikkat', 'Dikkat', k.tuzaklar], ['ornek', 'Çözümlü örnekler', k.ornekler], ['kart', 'Tekrar kartları', k.kartlar], ['soru', 'Sorular', true]]
       .filter(function (x) { return x[2] && (x[2] === true || x[2].length); })
       .map(function (x) { return '<a class="cip" href="#k-' + x[0] + '" data-kaydir="k-' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>';
@@ -969,8 +971,10 @@
     var l = D.yazili[P.id] || [];
     var h = '<main><div class="bas"><div><h1>' + esc(terim('yazililar', 'Yazılı provalar')) + '</h1><p class="alt">' + B(P.yaziliGiris || '') + '</p></div></div>';
     if (!l.length) h += '<div class="kart bos-durum">Yazılı provalar hazırlanıyor.</div>';
+    var gruplu = l.some(function (y) { return y.ders; }), sonDers = null;
     h += '<div class="izgara">';
     l.forEach(function (y, i) {
+      if (gruplu && y.ders !== sonDers) { sonDers = y.ders; var ad = (alanBul(P, y.ders) || {}).ad || ''; h += '</div><h2>' + esc(ad) + '</h2><div class="izgara">'; }
       var no = i + 1, st = depo.yazili[P.id + '-' + no], top = yaziliToplam(y);
       var dur = !st ? '<span class="rozet">Başlanmadı</span>' : st.bitti ? '<span class="rozet yesil">' + H.sayi(yaziliPuan(y, st), 1) + ' / ' + top + '</span>' : '<span class="rozet sari">Devam ediyor</span>';
       h += '<div class="kart deneme-kart"><div class="db"><h3>' + esc(y.ad) + '</h3>' + dur + '</div><p class="alt" style="margin:0">' + y.problemler.length + ' problem · ' + y.sure + ' dk · ' + top + ' puan' + (y.not ? ' · ' + esc(y.not) : '') + '</p>' +
@@ -1219,6 +1223,53 @@
     $('#a-sifirla', KOKEL).addEventListener('click', function () { modal('Sıfırlansın mı?', 'Süre ve puanlar silinir.', [{ ad: 'Vazgeç' }, { ad: 'Sıfırla', ana: true, f: function () { delete depo.arsiv[P.id][k]; kaydet(); yonlendir(); } }]); });
   }
 
+  /* ---------- Terim sözlüğü (TR–EN) ---------- */
+  function sozlukSayfa() {
+    var l = (P.sozluk || []).slice().sort(function (a, b) { return a[0].localeCompare(b[0], 'tr'); });
+    if (!l.length) return anaSayfa();
+    var ayar = depo.ayar.sozluk || (depo.ayar.sozluk = {});
+    var h = '<main><div class="bas"><div><h1>' + esc(terim('sozluk', 'Terimler (TR–EN)')) + '</h1><p class="alt">' + l.length + ' terim. Ders kitapları ve makaleler çoğunlukla İngilizce: terimleri iki dilde tanı. Ara ya da kartlarla çalış.</p></div></div>';
+    h += '<div class="kart"><input class="girdi sozluk-ara" id="sz-ara" placeholder="Türkçe ya da İngilizce ara…" autocomplete="off" spellcheck="false"><div class="satir" style="margin-top:10px"><button class="dugme ana" id="sz-kart">Kartlarla çalış</button><label class="alt"><input type="checkbox" id="sz-en"' + (ayar.en ? ' checked' : '') + '> Önce İngilizce göster</label></div></div>';
+    h += '<div class="kart sozluk-liste" id="sz-liste" style="margin-top:12px"></div></main>';
+    kabuk('sozluk', h);
+    function ciz(q) {
+      q = (q || '').toLocaleLowerCase('tr');
+      var s = l.filter(function (t) { return !q || (t[0] + ' ' + t[1] + ' ' + (t[2] || '')).toLocaleLowerCase('tr').indexOf(q) >= 0; });
+      $('#sz-liste', KOKEL).innerHTML = s.length ? s.map(function (t) { return '<div class="sz"><b>' + esc(t[0]) + '</b><span class="sz-en">' + esc(t[1]) + '</span>' + (t[2] ? '<span class="alt">' + B(t[2]) + '</span>' : '') + '</div>'; }).join('') : '<p class="alt" style="margin:0">Eşleşen terim yok.</p>';
+    }
+    ciz('');
+    $('#sz-ara', KOKEL).addEventListener('input', function (e) { ciz(e.target.value); });
+    $('#sz-en', KOKEL).addEventListener('change', function (e) { ayar.en = e.target.checked; kaydet(); });
+    $('#sz-kart', KOKEL).addEventListener('click', function () { sozlukKart(l, ayar); });
+  }
+  function sozlukKart(l, ayar) {
+    var sira = l.map(function (x, i) { return i; }), i = 0, acik = false, r = R(Date.now() % 100003);
+    sira = r.karistir(sira);
+    function ciz() {
+      var t = l[sira[i]], on = ayar.en ? t[1] : t[0], arka = ayar.en ? t[0] : t[1];
+      var h = '<main><div class="bas"><div><div class="ust-etiket">Terim kartları</div><h1>' + (i + 1) + ' / ' + l.length + '</h1></div></div>' +
+        '<button class="kart-cevir' + (acik ? ' acik' : '') + '" id="sk-cevir"><div class="kc-on">' + esc(on) + '</div>' + (acik ? '<div class="kc-arka"><b>' + esc(arka) + '</b>' + (t[2] ? '<span>' + B(t[2]) + '</span>' : '') + '</div>' : '<div class="alt">Çevirmek için dokun</div>') + '</button>' +
+        '<div class="satir" style="margin-top:12px;justify-content:center"><button class="dugme" id="sk-onceki"' + (i === 0 ? ' disabled' : '') + '>‹ Önceki</button><button class="dugme ana" id="sk-sonraki">' + (i < l.length - 1 ? 'Sonraki ›' : 'Bitir') + '</button></div>' +
+        '<p style="text-align:center;margin-top:16px"><a class="dugme kucuk" href="#/sozluk">Listeye dön</a></p></main>';
+      kabuk('sozluk', h);
+      $('#sk-cevir', KOKEL).addEventListener('click', function () { acik = !acik; ciz(); });
+      $('#sk-onceki', KOKEL).addEventListener('click', function () { if (i > 0) { i--; acik = false; ciz(); } });
+      $('#sk-sonraki', KOKEL).addEventListener('click', function () { if (i < l.length - 1) { i++; acik = false; ciz(); } else location.hash = '#/sozluk'; });
+    }
+    ciz();
+  }
+  /* Konuların ve soruların alanını yüklenen pakete göre eşle (aynı konu farklı paketlerde farklı derslerde olabilir). */
+  function alanEsle(p) {
+    var gorulen = {};
+    p.alanlar.forEach(function (a) {
+      a.konular.forEach(function (id) {
+        var k = D.konu[id]; if (!k || gorulen[id]) return; gorulen[id] = 1;
+        k.alan = a.id; (k.sorular || []).forEach(function (s) { s.alan = a.id; });
+      });
+    });
+  }
+  H.alanEsle = alanEsle;
+
   /* ---------- Yönlendirici ---------- */
   function yonlendir() {
     clearInterval(ZAMANLAYICI); ZAMANLAYICI = null;
@@ -1241,6 +1292,7 @@
       case 'analiz': return analizSayfa();
       case 'yazili': return p[1] ? yaziliSayfa(+p[1]) : yaziliListe();
       case 'program': return programSayfa();
+      case 'sozluk': return sozlukSayfa();
       case 'arsiv': return p[1] === 'o' ? arsivOptik(p[2]) : p[1] === 'y' ? arsivYazili(p[2]) : arsivSayfa();
       default: return anaSayfa();
     }
@@ -1257,6 +1309,7 @@
       document.title = P.ad + ' · Hazırlık';
       return Promise.all((P.dosyalar || []).map(dosyaYukle));
     }).then(function () {
+      alanEsle(P);
       window.addEventListener('hashchange', yonlendir);
       yonlendir();
     }).catch(function (e) {

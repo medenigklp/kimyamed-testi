@@ -90,7 +90,7 @@ body{background:#E9E4DE}
   H.dosyaYukle('veri/paket-' + pid + '.js').then(function () {
     var P = D.paket[pid];
     document.documentElement.setAttribute('data-paket', pid);
-    return Promise.all((P.dosyalar || []).map(H.dosyaYukle)).then(function () { return P; });
+    return Promise.all((P.dosyalar || []).map(H.dosyaYukle)).then(function () { H.alanEsle(P); return P; });
   }).then(function (P) {
     var yno = +q.get('y') || 0;
     if (yno) return yaziliKitapcik(P, yno);
