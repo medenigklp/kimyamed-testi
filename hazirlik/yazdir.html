@@ -154,23 +154,23 @@ body{background:#E9E4DE}
     var y = (D.yazili[pid] || [])[yno - 1];
     if (!y) throw new Error('prova bulunamadı');
     var toplam = 0; y.problemler.forEach(function (p) { p.bolumler.forEach(function (b) { toplam += b.p; }); });
-    var baslik = (P.kisa || P.ad) + ' · ' + y.ad;
+    var baslik = (P.kisa || P.ad) + ' · ' + y.ad, T = P.terim || {}, TP = T.Problem || 'Problem';
     document.title = baslik;
     document.querySelector('.arac .ic').innerHTML = '<b>' + Y.esc(baslik) + '</b><span class="bosluk"></span>' +
-      '<label><input type="checkbox" data-b="kitapcik" checked>Problemler</label><label><input type="checkbox" data-b="yer" checked>Cevap boşlukları</label><label><input type="checkbox" data-b="cozum" checked>Çözümler ve puanlama</label><button class="dugme ana kucuk" id="yazdir">Yazdır / PDF</button>';
-    var h = '<section data-bolum="kitapcik"><div class="bas-blok"><div><h1>' + Y.esc(baslik) + '</h1><div class="alt">' + y.problemler.length + ' problem · ' + y.sure + ' dakika · toplam ' + toplam + ' puan. Çözümlerinizi adım adım yazınız; bilimsel hesap makinesi kullanılabilir.</div></div><div class="mk">' + marka + '</div></div>' +
+      '<label><input type="checkbox" data-b="kitapcik" checked>' + Y.esc(T.Problemler || 'Problemler') + '</label><label><input type="checkbox" data-b="yer" checked>Cevap boşlukları</label><label><input type="checkbox" data-b="cozum" checked>Çözümler ve puanlama</label><button class="dugme ana kucuk" id="yazdir">Yazdır / PDF</button>';
+    var h = '<section data-bolum="kitapcik"><div class="bas-blok"><div><h1>' + Y.esc(baslik) + '</h1><div class="alt">' + y.problemler.length + ' ' + Y.esc(T.problem || 'problem') + ' · ' + y.sure + ' dakika · toplam ' + toplam + ' puan. ' + (y.kural || 'Çözümlerinizi adım adım yazınız; bilimsel hesap makinesi kullanılabilir.') + '</div></div><div class="mk">' + marka + '</div></div>' +
       '<div class="ad-satir"><span>Ad Soyad:</span><span>Tarih:</span><span>Puan:</span></div>';
     if (y.sabitler) h += '<div class="psabit">' + H.bicim(y.sabitler) + '</div>';
     y.problemler.forEach(function (p, i) {
       var t = 0; p.bolumler.forEach(function (b) { t += b.p; });
-      h += '<div class="pproblem"><div class="pp-bas"><b>Problem ' + (i + 1) + '</b>' + Y.esc(p.b) + '<span>' + H.sayi(t, 1) + ' puan</span></div>' + (p.m ? '<div>' + H.bicim(p.m) + '</div>' : '');
+      h += '<div class="pproblem"><div class="pp-bas"><b>' + Y.esc(TP) + ' ' + (i + 1) + '</b>' + Y.esc(p.b) + '<span>' + H.sayi(t, 1) + ' puan</span></div>' + (p.m ? '<div>' + H.bicim(p.m) + '</div>' : '');
       p.bolumler.forEach(function (b) { h += '<div class="pbolum"><b>' + b.h + ')</b><div>' + H.bicim(b.m) + ' <span class="bp">(' + H.sayi(b.p, 1) + ' puan)</span></div></div><div class="cevap-yer" data-yer></div>'; });
       h += '</div>';
     });
     h += '<div class="alt-not">' + marka + ' Hazırlık Merkezi · ' + Y.esc(P.ad) + '</div></section>';
     h += '<section data-bolum="cozum" class="sayfa-kir"><div class="bolum-bas">Model çözümler ve puanlama · ' + Y.esc(y.ad) + '</div>';
     y.problemler.forEach(function (p, i) {
-      h += '<div class="pcoz-problem"><h3>Problem ' + (i + 1) + ' · ' + Y.esc(p.b) + '</h3>';
+      h += '<div class="pcoz-problem"><h3>' + Y.esc(TP) + ' ' + (i + 1) + ' · ' + Y.esc(p.b) + '</h3>';
       p.bolumler.forEach(function (b) { h += '<div class="pcoz-bolum"><b>' + b.h + ') (' + H.sayi(b.p, 1) + ' puan)</b> ' + H.bicim(b.c) + (b.o ? '<div class="olc">Puanlama: ' + H.bicim(b.o) + '</div>' : '') + '</div>'; });
       h += '</div>';
     });

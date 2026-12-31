@@ -1000,7 +1000,7 @@
     return l;
   }
   function problemHTML(p, i, puanla, st) {
-    var h = '<article class="problem"><div class="problem-bas"><span class="pno-b">Problem ' + (i + 1) + '</span><h3>' + esc(p.b) + '</h3><span class="rozet">' + H.sayi(bolumToplam(p), 1) + ' puan</span></div>';
+    var h = '<article class="problem"><div class="problem-bas"><span class="pno-b">' + esc(terim('Problem', 'Problem')) + ' ' + (i + 1) + '</span><h3>' + esc(p.b) + '</h3><span class="rozet">' + H.sayi(bolumToplam(p), 1) + ' puan</span></div>';
     if (p.m) h += '<div class="problem-metin">' + B(p.m) + '</div>';
     p.bolumler.forEach(function (b, j) {
       h += '<div class="bolum"><div class="bolum-soru"><b class="bh">' + b.h + ')</b><div>' + B(b.m) + ' <span class="bp">(' + H.sayi(b.p, 1) + ' puan)</span></div></div>';
@@ -1024,7 +1024,7 @@
       if (gruplu && y.ders !== sonDers) { sonDers = y.ders; var ad = (alanBul(P, y.ders) || {}).ad || ''; h += '</div><h2>' + esc(ad) + '</h2><div class="izgara">'; }
       var no = i + 1, st = depo.yazili[P.id + '-' + no], top = yaziliToplam(y);
       var dur = !st ? '<span class="rozet">Başlanmadı</span>' : st.bitti ? '<span class="rozet yesil">' + H.sayi(yaziliPuan(y, st), 1) + ' / ' + top + '</span>' : '<span class="rozet sari">Devam ediyor</span>';
-      h += '<div class="kart deneme-kart"><div class="db"><h3>' + esc(y.ad) + '</h3>' + dur + '</div><p class="alt" style="margin:0">' + y.problemler.length + ' problem · ' + y.sure + ' dk · ' + top + ' puan' + (y.not ? ' · ' + esc(y.not) : '') + '</p>' +
+      h += '<div class="kart deneme-kart"><div class="db"><h3>' + esc(y.ad) + '</h3>' + dur + '</div><p class="alt" style="margin:0">' + y.problemler.length + ' ' + esc(terim('problem', 'problem')) + ' · ' + y.sure + ' dk · ' + top + ' puan' + (y.not ? ' · ' + esc(y.not) : '') + '</p>' +
         '<div class="satir"><a class="dugme ana kucuk" href="#/yazili/' + no + '">' + (!st ? 'Başla' : st.bitti ? 'Puanlama' : 'Devam et') + '</a><a class="dugme kucuk" href="yazdir.html?p=' + P.id + '&y=' + no + '" target="_blank" rel="noopener">Kitapçık (PDF)</a></div></div>';
     });
     h += '</div></main>';
@@ -1036,8 +1036,8 @@
     var anahtar = P.id + '-' + no, st = depo.yazili[anahtar], top = yaziliToplam(y);
     if (!st) {
       var g = '<main><div class="bas"><div><div class="ust-etiket">' + esc(terim('yazili', 'Yazılı prova')) + '</div><h1>' + esc(y.ad) + '</h1>' + (y.giris ? '<p class="alt">' + B(y.giris) + '</p>' : '') + '</div></div><div class="kart"><ul class="maddeler">' +
-        '<li>' + y.problemler.length + ' problem, ' + y.sure + ' dakika, toplam ' + top + ' puan.</li>' +
-        '<li>Çözümlerini kâğıda yaz, her adımı göster. Bilimsel hesap makinesi kullanabilirsin.</li>' +
+        '<li>' + y.problemler.length + ' ' + esc(terim('problem', 'problem')) + ', ' + y.sure + ' dakika, toplam ' + top + ' puan.</li>' +
+        '<li>' + (y.kuralKisa || 'Çözümlerini kâğıda yaz, her adımı göster. Bilimsel hesap makinesi kullanabilirsin.') + '</li>' +
         '<li>Süre bitince ya da sen bitirince model çözümler ve puanlama ölçütleri açılır; her bölümde aldığın puanı kendin seçersin.</li>' +
         '<li>Sayfadan çıkarsan süre durur, kaldığın yerden devam edersin.</li></ul>' +
         '<div class="satir" style="margin-top:12px"><button class="dugme ana" id="y-basla">Provayı başlat</button><a class="dugme" href="yazdir.html?p=' + P.id + '&y=' + no + '" target="_blank" rel="noopener">Kâğıda yazdır (PDF)</a></div></div></main>';
@@ -1084,7 +1084,7 @@
     }
     var h = '<main><div class="bas"><div><div class="ust-etiket">Puanlama</div><h1>' + esc(y.ad) + '</h1><p class="alt">Geçen süre: ' + sureMetin(st.gecen || 0) + '. Her bölümde model çözüme ve ölçüte bak, kâğıdındaki çözüme göre puanını seç. Puanlar hemen kaydedilir.</p></div></div>';
     h += '<div class="kart puan-ozet" id="p-ozet">' + ozet() + '</div>';
-    h += '<div class="kart tablo-kart"><div class="tablo-sar" style="border:0"><table class="tablo"><thead><tr><th>Problem</th><th>Puan</th><th>%</th></tr></thead><tbody id="p-tablo">' + tablo() + '</tbody></table></div></div>';
+    h += '<div class="kart tablo-kart"><div class="tablo-sar" style="border:0"><table class="tablo"><thead><tr><th>' + esc(terim('Problem', 'Problem')) + '</th><th>Puan</th><th>%</th></tr></thead><tbody id="p-tablo">' + tablo() + '</tbody></table></div></div>';
     if (y.sabitler) h += '<div class="kart sabitler">' + B(y.sabitler) + '</div>';
     y.problemler.forEach(function (p, i) { h += problemHTML(p, i, true, st); });
     h += '<div class="satir" style="margin-top:16px"><a class="dugme" href="#/yazili">' + esc(terim('yazililar', 'Yazılı provalar')) + '</a><a class="dugme" href="yazdir.html?p=' + P.id + '&y=' + no + '" target="_blank" rel="noopener">Çözümlü kitapçık (PDF)</a><button class="dugme" id="p-sifirla">Provayı sıfırla</button></div></main>';

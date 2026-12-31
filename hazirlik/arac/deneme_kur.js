@@ -23,15 +23,15 @@ let mevcut = [];
 if (fs.existsSync(KOK + denemeDosya)) { yukle(denemeDosya); mevcut = D.deneme[pid] || []; }
 if (P.dersDenemesi) { dersDenemeleri(); process.exit(0); }
 if (P.denemeSablon) { sablonDenemeler(); process.exit(0); }
-// Şablonlu denemeler (IB): her provanın adı, seviyesi (SL/HL), soru sayısı ve süresi pakette tanımlı.
+// Şablonlu denemeler (IB, TUS): her provanın adı, seviyesi (grup adı), soru sayısı, süresi ve isterse kendi alan dağılımı (dagilim) pakette tanımlı.
 // Aynı seviyedeki provalarda soru tekrarlanmaz; SL provalarına HL soruları girmez; HL provalarında HL payı ~%40.
 function sablonDenemeler() {
   const NS = P.secenek || 5, yeni = mevcut.slice(), kullan = {};
   mevcut.forEach((d, i) => { const sv = (P.denemeSablon[i] || {}).seviye || 'HL'; kullan[sv] = kullan[sv] || new Set(); d.sorular.forEach(r => { if (typeof r === 'string') kullan[sv].add(r); }); });
   P.denemeSablon.forEach((sb, i) => {
     if (i < mevcut.length) return;
-    const SL = sb.seviye === 'SL', ku = kullan[sb.seviye] || (kullan[sb.seviye] = new Set());
-    const dag = (SL && P.sinav.dagilimSL) || P.sinav.dagilim, top = dag.reduce((a, x) => a + x[1], 0);
+    const SL = sb.seviye === 'SL', HLp = sb.seviye === 'HL', ku = kullan[sb.seviye] || (kullan[sb.seviye] = new Set());
+    const dag = sb.dagilim || (SL && P.sinav.dagilimSL) || P.sinav.dagilim, top = dag.reduce((a, x) => a + x[1], 0);
     const kota = dag.map(x => [x[0], Math.round(x[1] * sb.soru / top)]);
     let fark = sb.soru - kota.reduce((a, x) => a + x[1], 0), j = 0;
     while (fark !== 0) { kota[j % kota.length][1] += Math.sign(fark); fark -= Math.sign(fark); j++; }
@@ -45,9 +45,9 @@ function sablonDenemeler() {
       while (secilen.length < n && bos < konular.length * 2) {
         const q = kuyruk[k];
         if (q.length) {
-          const hlIste = !SL && hlSay < 0.4 * (say + 1);
+          const hlIste = HLp && hlSay < 0.4 * (say + 1);
           let iyi = 0, iyiP = 1e9;
-          q.forEach((id, ii) => { const s = D.soru[id]; const p = harf[s.d] * 10 + ii + (SL ? 0 : ((!!s.hl) === hlIste ? 0 : 6)); if (p < iyiP) { iyiP = p; iyi = ii; } });
+          q.forEach((id, ii) => { const s = D.soru[id]; const p = harf[s.d] * 10 + ii + (HLp ? ((!!s.hl) === hlIste ? 0 : 6) : 0); if (p < iyiP) { iyiP = p; iyi = ii; } });
           const id = q.splice(iyi, 1)[0]; ku.add(id); secilen.push([k, id]); harf[D.soru[id].d]++; if (D.soru[id].hl) hlSay++; say++; bos = 0;
         } else bos++;
         k = (k + 1) % konular.length;
