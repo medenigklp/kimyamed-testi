@@ -26,6 +26,25 @@ body{background:#EDE7E1}
 .konular input{margin-top:4px;accent-color:var(--turuncu);width:17px;height:17px;flex:none}
 .konular .hn{flex:none;font-weight:800;color:var(--turuncu);min-width:52px}
 .uyari{font-size:14px;color:#B02E10;margin:10px 0 0;min-height:1.2em}
+.mod-sec{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.mod{text-align:left;border:1.5px solid var(--cizgi);border-radius:14px;background:#fff;padding:10px 12px;font:inherit;cursor:pointer;color:var(--murekkep)}
+.mod b{display:block;font-size:15px;line-height:1.25}
+.mod small{display:block;color:var(--gri);font-size:12.5px;line-height:1.35;margin-top:3px}
+.mod[aria-checked="true"]{border-color:var(--turuncu);background:var(--turuncu-yumusak);box-shadow:inset 0 0 0 1px var(--turuncu)}
+body[data-mod="meb"] .serbest-alan,body[data-mod="serbest"] .meb-alan{display:none!important}
+.dagilim-tablo{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px;background:#fff;border:1px solid var(--cizgi)}
+.dagilim-tablo th{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gri);text-align:left;padding:8px 10px;border-bottom:1px solid var(--cizgi);background:var(--kagit)}
+.dagilim-tablo td{padding:8px 10px;border-bottom:1px solid var(--cizgi);vertical-align:top;line-height:1.4}
+.dagilim-tablo td b{color:var(--turuncu-koyu);white-space:nowrap}
+.dagilim-tablo .sayi{text-align:center;width:54px;font-weight:800}
+.dagilim-tablo .toplam td{font-weight:800;border-bottom:0;background:var(--kagit)}
+.meb-not{font-size:13px;color:var(--gri);margin:8px 0 0;line-height:1.5}
+.bilgi-kutu{margin-top:12px;border:1px solid var(--cizgi);border-radius:14px;background:var(--kagit);padding:12px 14px;font-size:14.5px;line-height:1.5}
+.bilgi-kutu .dg{margin-top:10px}
+.degistir{margin-left:6px;border:1px solid #D9D2CB;background:#fff;border-radius:999px;padding:3px 10px;font:600 12px/1.4 system-ui,sans-serif;color:#5C554F;cursor:pointer;white-space:nowrap}
+.eslesme{width:100%;border-collapse:collapse;font-size:10.5pt;margin:4px 0 12px}
+.eslesme th,.eslesme td{border:1px solid #444;padding:3px 6px;text-align:left;vertical-align:top}
+.eslesme th:first-child,.eslesme td:first-child,.eslesme th:last-child,.eslesme td:last-child{text-align:center;white-space:nowrap}
 .islem{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 /* kâğıt */
 .kagit-sayfa{width:210mm;max-width:calc(100vw - 16px);margin:18px auto;background:#fff;box-shadow:0 10px 40px rgba(20,17,15,.12);padding:14mm 15mm 16mm;font-family:"Times New Roman",Georgia,serif;color:#000;font-size:12pt;line-height:1.45}
@@ -82,23 +101,29 @@ body{background:#EDE7E1}
 <div class="kap">
   <section class="form-kart">
     <h1>Yazılı mı lazım?</h1>
-    <p>Konuları, soru sayısını ve zorluk dengesini seç. Öğrenci kâğıdı ve puanlama anahtarı okulunun adıyla hazır çıksın.</p>
+    <p>MEB ortak yazılı senaryosunu seç ya da konuları kendin belirle. Öğrenci kâğıdı ve puanlama anahtarı okulunun adıyla hazır çıksın.</p>
+    <div class="mod-sec" role="radiogroup" aria-label="Hazırlama biçimi">
+      <button type="button" class="mod" data-mod="meb" role="radio" aria-checked="true"><b>MEB senaryosu</b><small>Ortak yazılı konu-soru dağılım tablosuna göre</small></button>
+      <button type="button" class="mod" data-mod="serbest" role="radio" aria-checked="false"><b>Serbest seçim</b><small>Konu, soru sayısı ve zorluk senden</small></button>
+    </div>
     <div class="izgara">
       <div class="alan"><label for="sinif">Sınıf</label><select id="sinif"><option value="9">9. sınıf</option><option value="10">10. sınıf</option><option value="11">11. sınıf</option></select></div>
       <div class="alan"><label for="donem">Dönem</label><select id="donem"><option value="1">1. dönem</option><option value="2">2. dönem</option></select></div>
       <div class="alan"><label for="sinav">Yazılı</label><select id="sinav"><option value="1">1. yazılı</option><option value="2">2. yazılı</option></select></div>
-      <div class="alan"><label for="sayi">Soru sayısı</label><input id="sayi" type="number" min="3" max="15" value="8"></div>
+      <div class="alan meb-alan"><label for="senaryo">Senaryo</label><select id="senaryo"></select></div>
+      <div class="alan serbest-alan"><label for="sayi">Soru sayısı</label><input id="sayi" type="number" min="3" max="15" value="8"></div>
     </div>
-    <div class="izgara" style="margin-top:12px">
+    <div class="meb-alan" id="dagilimKutu"></div>
+    <div class="izgara serbest-alan" style="margin-top:12px">
       <div class="alan" style="grid-column:1/-1"><label>Zorluk dengesi</label>
         <div class="zorluk"><div class="k"><small>Kolay</small><input id="zk" type="number" min="0" max="15" value="2"></div><div class="o"><small>Orta</small><input id="zo" type="number" min="0" max="15" value="4"></div><div class="z"><small>Zor</small><input id="zz" type="number" min="0" max="15" value="2"></div></div>
       </div>
     </div>
-    <div class="alan" style="margin-top:12px"><label>Konular <span id="konuSay" style="text-transform:none;letter-spacing:0;font-weight:600"></span></label>
+    <div class="alan serbest-alan" style="margin-top:12px"><label>Konular <span id="konuSay" style="text-transform:none;letter-spacing:0;font-weight:600"></span></label>
       <div class="konular" id="konular"></div>
       <div class="arac-cubugu"><button type="button" id="hepsi">Tümünü seç</button><button type="button" id="temizle">Temizle</button></div>
     </div>
-    <div class="izgara" style="margin-top:8px">
+    <div class="izgara" style="margin-top:14px">
       <div class="alan"><label for="okul">Okul adı</label><input id="okul" placeholder="Örnek Anadolu Lisesi"></div>
       <div class="alan"><label for="ogretmen">Öğretmen</label><input id="ogretmen" placeholder="Ad Soyad"></div>
       <div class="alan"><label for="tarih">Tarih</label><input id="tarih" type="date"></div>
@@ -114,16 +139,32 @@ body{background:#EDE7E1}
   <div id="cikti"></div>
 </div>
 <script src="veri/plan.js"></script>
+<script src="veri/senaryo.js"></script>
 <script src="ortak.js"></script>
 <script>
 (function () {
   'use strict';
   var H = window.HAFTA, el = H.el, $ = function (id) { return document.getElementById(id); };
+  var SEN = window.HAFTA_SENARYO || { tablolar: {} };
+  var SV = ['kolay', 'orta', 'zor'];
   var s0 = H.parametre('s') || H.tercih.al('sinif', '10'), h0 = parseInt(H.parametre('h'), 10) || 0;
   $('sinif').value = s0;
   ['okul', 'ogretmen'].forEach(function (k) { $(k).value = H.tercih.al('yazili_' + k, ''); $(k).addEventListener('change', function () { H.tercih.yaz('yazili_' + k, $(k).value); }); });
   $('geri').href = 'index.html?s=' + s0 + (h0 ? '&h=' + h0 : '');
 
+  // ---------------------------------------------------------------- biçim: MEB senaryosu ya da serbest seçim
+  var mp = H.parametre('m');
+  var mod = mp === 'serbest' || mp === 'meb' ? mp : H.tercih.al('yazili_mod', 'meb');
+  function modAyarla(m, kaydet) {
+    mod = m === 'serbest' ? 'serbest' : 'meb';
+    document.body.setAttribute('data-mod', mod);
+    document.querySelectorAll('.mod').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.mod === mod)); });
+    if (kaydet) H.tercih.yaz('yazili_mod', mod);
+    $('uyari').textContent = '';
+  }
+  document.querySelectorAll('.mod').forEach(function (b) { b.addEventListener('click', function () { modAyarla(b.dataset.mod, true); }); });
+
+  // ---------------------------------------------------------------- serbest seçim: konular
   // Dönem ve yazılıya göre önerilen hafta aralığı
   function oneri() {
     var d = +$('donem').value, y = +$('sinav').value;
@@ -149,34 +190,85 @@ body{background:#EDE7E1}
   function sayac() { $('konuSay').textContent = '· ' + seciliHaftalar().length + ' hafta seçili'; }
   $('hepsi').onclick = function () { document.querySelectorAll('#konular input').forEach(function (c) { c.checked = true; }); sayac(); };
   $('temizle').onclick = function () { document.querySelectorAll('#konular input').forEach(function (c) { c.checked = false; }); sayac(); };
-  ['sinif', 'donem', 'sinav'].forEach(function (k) { $(k).addEventListener('change', konulariCiz); });
   $('sayi').addEventListener('change', function () {
     var n = Math.max(3, Math.min(15, +$('sayi').value || 8)); $('sayi').value = n;
     var k = Math.round(n * 0.25), z = Math.round(n * 0.25); $('zk').value = k; $('zz').value = z; $('zo').value = n - k - z;
   });
 
-  // Havuz: seçili haftaların bölümlerindeki açık uçlu sorular
-  var havuz = null, son = null;
-  function havuzKur() {
-    var s = $('sinif').value, isler = [];
-    seciliHaftalar().forEach(function (no) {
+  // ---------------------------------------------------------------- MEB senaryoları
+  function tabloAnahtar() { return $('donem').value + '-' + $('sinav').value; }
+  function tablo() { return (SEN.tablolar[$('sinif').value] || {})[tabloAnahtar()] || null; }
+  function toplam(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
+  function senaryoKayit() { return 'yazili_senaryo_' + $('sinif').value + '_' + tabloAnahtar(); }
+  function senaryoCiz() {
+    var t = tablo(), sel = $('senaryo');
+    sel.innerHTML = '';
+    if (!t) { sel.disabled = true; sel.appendChild(el('option', { value: '' }, 'Tablo henüz yok')); dagilimCiz(); return; }
+    sel.disabled = false;
+    t.senaryo.forEach(function (r, i) { sel.appendChild(el('option', { value: String(i) }, (i + 1) + '. senaryo · ' + toplam(r) + ' soru')); });
+    var k = +H.tercih.al(senaryoKayit(), '0');
+    sel.value = String(k >= 0 && k < t.senaryo.length ? k : 0);
+    dagilimCiz();
+  }
+  function dagilimCiz() {
+    var kutu = $('dagilimKutu'), t = tablo();
+    kutu.innerHTML = '';
+    if (!t) {
+      kutu.appendChild(el('div', { class: 'bilgi-kutu' }, [
+        el('b', null, $('donem').value === '2' ? '2. dönem tabloları henüz yayımlanmadı.' : 'Bu yazılı için tablo bulunamadı.'),
+        ' MEB konu-soru dağılım tablolarını yayımlayınca buraya eklenecek. Şimdilik konuları kendin seçerek hazırlayabilirsin.',
+        el('div', null, el('button', { type: 'button', class: 'dg', onclick: function () { modAyarla('serbest', true); } }, 'Serbest seçimle hazırla'))
+      ]));
+      return;
+    }
+    var r = t.senaryo[+$('senaryo').value || 0], tb = el('tbody');
+    t.kod.forEach(function (kod, i) {
+      if (!r[i]) return;
+      tb.appendChild(el('tr', null, [el('td', null, [el('b', null, kod), ' ' + H.ciktiMetni(kod)]), el('td', { class: 'sayi' }, String(r[i]))]));
+    });
+    tb.appendChild(el('tr', { class: 'toplam' }, [el('td', null, 'Toplam'), el('td', { class: 'sayi' }, String(toplam(r)))]));
+    kutu.appendChild(el('table', { class: 'dagilim-tablo' }, [el('thead', null, el('tr', null, [el('th', null, 'Öğrenme çıktısı'), el('th', { class: 'sayi' }, 'Soru')])), tb]));
+    kutu.appendChild(el('p', { class: 'meb-not' }, 'Zümrenizin seçtiği senaryoyu seçin. ' + (SEN.kural || '') + ' Zorluk dengesi kendiliğinden kurulur: yaklaşık dörtte biri kolay, yarısı orta, dörtte biri zor. Kaynak: ' + (SEN.kaynak || 'MEB ÖDSGM') + '.'));
+  }
+  $('senaryo').addEventListener('change', function () { H.tercih.yaz(senaryoKayit(), $('senaryo').value); dagilimCiz(); });
+  ['sinif', 'donem', 'sinav'].forEach(function (k) { $(k).addEventListener('change', function () { konulariCiz(); senaryoCiz(); }); });
+
+  // ---------------------------------------------------------------- soru havuzu
+  // Ortak yazılılarda kullanılmayan soru türleri: çoktan seçmeli, eşleştirme, doğru/yanlış, tanılayıcı dallanmış ağaç, kelime havuzlu boşluk doldurma
+  var YASAK = /eşleştir(?:in|iniz)\b|eşleştirmeleri yap|tanılayıcı dallanmış|doğru\s*\(D\)\s*ya da\s*yanlış|\bD\s*\/\s*Y\b|boşlukları doldurun\s*:|…\s*\(\d\)\s*…/i;
+  function uygun(soru) {
+    if (H.coktanSecmeliMi(soru)) return false;
+    var k = (soru.querySelector('.govde') || soru).cloneNode(true);
+    k.querySelectorAll('details').forEach(function (d) { d.remove(); });
+    return !YASAK.test(k.textContent.replace(/\s+/g, ' '));
+  }
+  // Haftaların bölümlerindeki uygun sorular; her soru, geldiği haftaların öğrenme çıktılarını taşır
+  function havuzTopla(s, haftalar) {
+    var isler = [];
+    haftalar.forEach(function (no) {
       var p = H.haftaPlan(s, no);
-      (p.kaynak || []).forEach(function (k) { k[1].forEach(function (b) { isler.push(H.bolumAl(k[0], b).then(function (r) { return r ? { no: no, b: r } : null; }).catch(function () { return null; })); }); });
+      ((p && p.kaynak) || []).forEach(function (k) { k[1].forEach(function (b) { isler.push(H.bolumAl(k[0], b).then(function (r) { return r ? { no: no, b: r } : null; }).catch(function () { return null; })); }); });
     });
     return Promise.all(isler).then(function (l) {
-      var h = { kolay: [], orta: [], zor: [] }, gor = {};
+      var gor = {}, liste = [];
       l.forEach(function (x) {
         if (!x) return;
+        var kodlar = (H.haftaPlan(s, x.no) || {}).cikti || [];
         x.b.sorular.forEach(function (soru) {
-          if (H.coktanSecmeliMi(soru)) return;
-          var anahtar = x.b.modul + '#' + x.b.no + '#' + (soru.querySelector('.numara') || {}).textContent;
-          if (gor[anahtar]) return; gor[anahtar] = 1;
-          h[H.soruSeviye(soru)].push({ soru: soru, hafta: x.no, bolum: x.b });
+          if (!uygun(soru)) return;
+          var a = x.b.modul + '#' + x.b.no + '#' + ((soru.querySelector('.numara') || {}).textContent || '');
+          if (gor[a]) { kodlar.forEach(function (k) { if (gor[a].kodlar.indexOf(k) < 0) gor[a].kodlar.push(k); }); return; }
+          gor[a] = { soru: soru, hafta: x.no, bolum: x.b, kodlar: kodlar.slice(), seviye: H.soruSeviye(soru) };
+          liste.push(gor[a]);
         });
       });
-      return h;
+      return liste;
     });
   }
+  function kopya(x, kod) { return { soru: x.soru, hafta: x.hafta, bolum: x.bolum, seviye: x.seviye, kodlar: x.kodlar, kod: kod || null }; }
+  function secildiMi(secim, x) { return secim.some(function (y) { return y.soru === x.soru; }); }
+
+  // ---------------------------------------------------------------- puanlama
   function puanla(secim) {
     var agirlik = { kolay: 1, orta: 1.5, zor: 2 }, top = 0;
     secim.forEach(function (x) { top += agirlik[x.seviye]; });
@@ -185,44 +277,119 @@ body{background:#EDE7E1}
     var sirali = secim.slice().sort(function (a, b) { return b.puan - a.puan; });
     for (var i = 0; fark !== 0 && i < 50; i++) { var x = sirali[i % sirali.length]; var adim = fark > 0 ? 5 : -5; if (x.puan + adim >= 5) { x.puan += adim; fark -= adim; } }
   }
-  function sec() {
+  // Ortak yazılı: puanlar birbirine yakın, 5'in katı; artan puanlar önce zor sorulara
+  function puanlaMeb(secim) {
+    var n = secim.length; if (!n) return;
+    var taban = Math.floor(100 / n / 5) * 5, kalan = 100 - taban * n;
+    secim.forEach(function (x) { x.puan = taban; });
+    var sirali = secim.map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) { return SV.indexOf(b.x.seviye) - SV.indexOf(a.x.seviye) || b.i - a.i; });
+    for (var i = 0; kalan > 0 && i < 200; i++) { sirali[i % n].x.puan += 5; kalan -= 5; }
+  }
+
+  // ---------------------------------------------------------------- soru seçimi
+  function secSerbest(liste) {
     var n = +$('sayi').value, iste = { kolay: +$('zk').value || 0, orta: +$('zo').value || 0, zor: +$('zz').value || 0 };
     var t = iste.kolay + iste.orta + iste.zor;
     if (t !== n) { $('uyari').textContent = 'Zorluk sayılarının toplamı (' + t + ') soru sayısına (' + n + ') eşit olmalı.'; return null; }
     var secim = [], eksik = 0;
-    ['kolay', 'orta', 'zor'].forEach(function (sv) {
-      var l = H.karistir(havuz[sv]).slice(0, iste[sv]);
+    SV.forEach(function (sv) {
+      var l = H.karistir(liste.filter(function (x) { return x.seviye === sv; })).slice(0, iste[sv]);
       eksik += iste[sv] - l.length;
-      l.forEach(function (x) { secim.push({ soru: x.soru, hafta: x.hafta, bolum: x.bolum, seviye: sv }); });
+      l.forEach(function (x) { secim.push(kopya(x)); });
     });
     if (eksik > 0) {
-      var kalan = H.karistir([].concat(havuz.orta, havuz.kolay, havuz.zor).filter(function (x) { return !secim.some(function (y) { return y.soru === x.soru; }); }));
-      kalan.slice(0, eksik).forEach(function (x) { secim.push({ soru: x.soru, hafta: x.hafta, bolum: x.bolum, seviye: H.soruSeviye(x.soru) }); });
+      var kalan = H.karistir(liste.filter(function (x) { return !secildiMi(secim, x); }));
+      kalan.slice(0, eksik).forEach(function (x) { secim.push(kopya(x)); });
       $('uyari').textContent = eksik > kalan.length ? 'Seçili konularda yeterli soru yok; daha fazla hafta seç.' : 'Bazı zorluklarda yeterli soru yoktu; diğer zorluklardan tamamlandı.';
     } else $('uyari').textContent = '';
-    secim.sort(function (a, b) { return a.hafta - b.hafta || ['kolay', 'orta', 'zor'].indexOf(a.seviye) - ['kolay', 'orta', 'zor'].indexOf(b.seviye); });
+    secim.sort(function (a, b) { return a.hafta - b.hafta || SV.indexOf(a.seviye) - SV.indexOf(b.seviye); });
     puanla(secim);
     return secim;
   }
+  function secMeb(liste, t, si) {
+    var r = t.senaryo[si], n = toplam(r);
+    var kk = Math.round(n * 0.25), zz = Math.round(n * 0.25), hedef = { kolay: kk, orta: n - kk - zz, zor: zz }, say = { kolay: 0, orta: 0, zor: 0 };
+    var secim = [], eksik = [];
+    function adaylar(kod) { return liste.filter(function (x) { return x.kodlar.indexOf(kod) >= 0 && !secildiMi(secim, x); }); }
+    function birSec(a) {
+      if (!a.length) return null;
+      var tek = a.filter(function (x) { return x.kodlar.length === 1; }), grup = tek.length ? tek : a;
+      var sira = ['orta', 'kolay', 'zor'].sort(function (p, q) { return (hedef[q] - say[q]) - (hedef[p] - say[p]); });
+      for (var i = 0; i < sira.length; i++) {
+        var b = grup.filter(function (x) { return x.seviye === sira[i]; });
+        if (b.length) return H.karistir(b)[0];
+      }
+      return H.karistir(grup)[0];
+    }
+    // önce sorusu az olan öğrenme çıktıları
+    var kodlar = t.kod.filter(function (k, i) { return r[i] > 0; });
+    kodlar.sort(function (a, b) { return (adaylar(a).length - r[t.kod.indexOf(a)]) - (adaylar(b).length - r[t.kod.indexOf(b)]); });
+    kodlar.forEach(function (kod) {
+      for (var j = 0; j < r[t.kod.indexOf(kod)]; j++) {
+        var x = birSec(adaylar(kod));
+        if (!x) { eksik.push(kod); break; }
+        secim.push(kopya(x, kod)); say[x.seviye]++;
+      }
+    });
+    secim.sort(function (a, b) { return t.kod.indexOf(a.kod) - t.kod.indexOf(b.kod) || SV.indexOf(a.seviye) - SV.indexOf(b.seviye); });
+    puanlaMeb(secim);
+    return { secim: secim, eksik: eksik };
+  }
+  function degistir(i) {
+    if (!son || !havuzListe) return;
+    var x = son.secim[i];
+    var a = havuzListe.filter(function (y) { return (son.mod !== 'meb' || y.kodlar.indexOf(x.kod) >= 0) && !secildiMi(son.secim, y); });
+    if (!a.length) { $('uyari').textContent = son.mod === 'meb' ? x.kod + ' için başka uygun soru yok.' : 'Seçili konularda başka uygun soru yok.'; return; }
+    var ayni = a.filter(function (y) { return y.seviye === x.seviye; });
+    son.secim[i] = kopya(H.karistir(ayni.length ? ayni : a)[0], x.kod);
+    (son.mod === 'meb' ? puanlaMeb : puanla)(son.secim);
+    $('uyari').textContent = '';
+    kagitCiz(true, i);
+  }
 
+  // ---------------------------------------------------------------- kâğıt ve puanlama anahtarı
+  // Paragraf içinde yan yana yazılmış a) b) c) maddelerini ayrı satırlara al
+  var MADDE = /(^|[\s>;:.?!])([a-hçğ])\)\s/g;
+  function maddeHarfleri(metin) {
+    var l = [], m; MADDE.lastIndex = 0;
+    while ((m = MADDE.exec(metin))) if (l.indexOf(m[2]) < 0) l.push(m[2]);
+    return l.length > 1 && l[0] === 'a' && l[1] === 'b' ? l : [];
+  }
+  function maddeleriAyir(kok) {
+    kok.querySelectorAll('p').forEach(function (p) {
+      if (!maddeHarfleri(p.innerHTML).length) return;
+      p.innerHTML = p.innerHTML.replace(MADDE, function (t, on, harf, i) { return i === 0 ? t : on.replace(/\s+$/, '') + '<br>' + harf + ') '; });
+    });
+  }
+  function soruMetni(soru) {
+    var k = (soru.querySelector('.govde') || soru).cloneNode(true);
+    k.querySelectorAll('details').forEach(function (d) { d.remove(); });
+    return k.innerHTML;
+  }
   function buyuk(s) { return String(s || '').toLocaleUpperCase('tr-TR'); }
   function tarihYaz(v) { if (!v) return ''; var p = v.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
-  function kagitCiz(secim) {
-    var kok = $('cikti'); kok.innerHTML = '';
-    var s = $('sinif').value, d = $('donem').value, y = $('sinav').value;
+  function kagitCiz(sessiz, odak) {
+    var kok = $('cikti'), secim = son.secim, s = son.s, d = son.d, y = son.y, meb = son.mod === 'meb';
+    kok.innerHTML = '';
     var okul = $('okul').value.trim() || '.......................................... LİSESİ';
+    var sinavAd = s + '. SINIF KİMYA DERSİ ' + d + '. DÖNEM ' + y + '. ' + (meb ? 'ORTAK YAZILI SINAVI' : 'YAZILI SINAVI');
     // öğrenci kâğıdı
     var sy = el('div', { class: 'kagit-sayfa' });
-    sy.appendChild(el('div', { class: 'antet' }, [el('div', null, H.YIL + ' EĞİTİM-ÖĞRETİM YILI'), el('div', { class: 'okul' }, buyuk(okul)), el('div', null, s + '. SINIF KİMYA DERSİ ' + d + '. DÖNEM ' + y + '. YAZILI SINAVI')]));
+    sy.appendChild(el('div', { class: 'antet' }, [el('div', null, H.YIL + ' EĞİTİM-ÖĞRETİM YILI'), el('div', { class: 'okul' }, buyuk(okul)), el('div', null, sinavAd)]));
     sy.appendChild(el('div', { class: 'ogrenci-bilgi' }, [el('span', null, 'Adı Soyadı:'), el('span', null, 'Sınıfı / No:'), el('span', null, 'Tarih: ' + tarihYaz($('tarih').value)), el('span', null, 'Puan:')]));
     sy.appendChild(el('p', { class: 'yonerge' }, 'Süre ' + ($('sure').value || 40) + ' dakikadır. Her sorunun puanı yanında yazılıdır. Çözümlerinizi sorunun altındaki boşluğa, işlemleriyle birlikte yazınız.'));
+    var odakEl = null;
     secim.forEach(function (x, i) {
       var k = x.soru.cloneNode(true);
       var dd = k.querySelector('details.cozum'); if (dd) dd.remove();
       var govde = k.querySelector('.govde') || k;
-      var kutu = el('div', { class: 'ys' }, [el('div', { class: 'ys-bas' }, [el('span', { class: 'ys-no' }, (i + 1) + '.'), el('span', { class: 'ys-puan' }, '(' + x.puan + ' puan)')]), govde]);
+      maddeleriAyir(govde);
+      var bas = el('div', { class: 'ys-bas' }, [el('span', { class: 'ys-no' }, (i + 1) + '.'), el('span', { class: 'ys-puan' }, '(' + x.puan + ' puan)'),
+        el('button', { type: 'button', class: 'degistir yazdir-gizle', title: meb ? x.kod + ' için başka soru getir' : 'Başka soru getir', onclick: function () { degistir(i); } }, '↻ Değiştir')]);
+      var kutu = el('div', { class: 'ys' }, [bas, govde]);
       kutu.appendChild(el('div', { class: 'cevap-alani-' + x.seviye.charAt(0) }));
       sy.appendChild(kutu);
+      if (i === odak) odakEl = kutu;
     });
     var og = $('ogretmen').value.trim();
     sy.appendChild(el('div', { class: 'imza' }, [el('div', null, 'Başarılar dilerim.'), og ? el('div', null, og) : null, el('div', null, 'Kimya Öğretmeni')]));
@@ -230,7 +397,15 @@ body{background:#EDE7E1}
     // puanlama anahtarı
     var an = el('div', { class: 'kagit-sayfa anahtar-sayfa' });
     an.appendChild(el('h2', null, 'PUANLAMA ANAHTARI'));
-    an.appendChild(el('div', { class: 'antet', style: 'font-weight:400;font-size:11pt' }, buyuk(okul) + ' · ' + s + '. SINIF KİMYA · ' + d + '. DÖNEM ' + y + '. YAZILI'));
+    an.appendChild(el('div', { class: 'antet', style: 'font-weight:400;font-size:11pt' }, buyuk(okul) + ' · ' + s + '. SINIF KİMYA · ' + d + '. DÖNEM ' + y + '. ' + (meb ? 'ORTAK YAZILI · ' + (son.si + 1) + '. SENARYO' : 'YAZILI')));
+    var tb = el('tbody');
+    secim.forEach(function (x, i) {
+      var kod = x.kod || x.kodlar.join(', ');
+      var metin = x.kod ? H.ciktiMetni(x.kod) : (x.kodlar.length === 1 ? H.ciktiMetni(x.kodlar[0]) : '');
+      tb.appendChild(el('tr', null, [el('td', null, String(i + 1)), el('td', null, [el('b', null, kod), metin ? ' ' + metin : '']), el('td', null, String(x.puan))]));
+    });
+    tb.appendChild(el('tr', null, [el('td', { colspan: '2', style: 'text-align:right;font-weight:700' }, 'Toplam'), el('td', { style: 'font-weight:700' }, String(secim.reduce(function (a, x) { return a + x.puan; }, 0)))]));
+    an.appendChild(el('table', { class: 'eslesme' }, [el('thead', null, el('tr', null, [el('th', null, 'Soru'), el('th', null, 'Öğrenme çıktısı'), el('th', null, 'Puan')])), tb]));
     secim.forEach(function (x, i) {
       var c = x.soru.querySelector('details.cozum');
       var blok = el('div', { class: 'an' }, [el('div', { class: 'ys-bas' }, [el('b', null, (i + 1) + '. soru'), el('span', { class: 'ys-puan' }, x.puan + ' puan')])]);
@@ -240,25 +415,57 @@ body{background:#EDE7E1}
       }
       var alt = x.soru.querySelectorAll('.oncul > li');
       var harfli = Array.prototype.filter.call(alt, function (li) { return /^\s*[a-hçğ]\)/i.test(li.textContent); });
-      if (harfli.length > 1) {
-        var temel = Math.floor(x.puan / harfli.length), art = x.puan - temel * harfli.length;
-        var parca = harfli.map(function (li, j) { return li.textContent.trim().slice(0, 2) + ' ' + (temel + (j < art ? 1 : 0)) + ' puan'; });
+      var etiket = harfli.map(function (li) { return li.textContent.trim().slice(0, 2); });
+      if (etiket.length < 2) etiket = maddeHarfleri(soruMetni(x.soru)).map(function (h) { return h + ')'; });
+      if (etiket.length > 1) {
+        var temel = Math.floor(x.puan / etiket.length), art = x.puan - temel * etiket.length;
+        var parca = etiket.map(function (e, j) { return e + ' ' + (temel + (j < art ? 1 : 0)) + ' puan'; });
         blok.appendChild(el('div', { class: 'dagilim' }, 'Puan dağılımı: ' + parca.join(' · ')));
       } else blok.appendChild(el('div', { class: 'dagilim' }, 'Doğru yöntem ve işlem: ' + Math.round(x.puan * 0.6) + ' puan · doğru sonuç ve birim: ' + (x.puan - Math.round(x.puan * 0.6)) + ' puan'));
       an.appendChild(blok);
     });
     kok.appendChild(an);
     $('karistir').hidden = false; $('yazdir').hidden = false;
-    sy.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (odakEl) { var b = odakEl.querySelector('.degistir'); if (b) b.focus({ preventScroll: true }); }
+    if (!sessiz) sy.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  // ---------------------------------------------------------------- oluştur
+  var havuzListe = null, havuzAnahtar = null, son = null;
   function olustur(yenidenKur) {
-    if (!seciliHaftalar().length) { $('uyari').textContent = 'En az bir hafta seç.'; return; }
+    var s = $('sinif').value, d = $('donem').value, y = $('sinav').value, t = null, si = 0, haftalar, anahtar;
+    if (mod === 'meb') {
+      t = tablo();
+      if (!t) { $('uyari').textContent = 'Bu yazılı için MEB tablosu henüz yok; Serbest seçimi kullanabilirsin.'; return; }
+      si = +$('senaryo').value || 0;
+      var bas = d === '1' ? 1 : 19, bit = d === '1' ? 17 : 35, sp = H.sinifPlan(s);
+      haftalar = Object.keys(sp.haftalar).map(Number).filter(function (no) {
+        var p = sp.haftalar[no];
+        return no >= bas && no <= bit && p.kaynak && (p.cikti || []).some(function (k) { return t.kod.indexOf(k) >= 0; });
+      });
+      anahtar = 'meb:' + s + ':' + d + '-' + y;
+    } else {
+      haftalar = seciliHaftalar();
+      if (!haftalar.length) { $('uyari').textContent = 'En az bir hafta seç.'; return; }
+      anahtar = 'serbest:' + s + ':' + haftalar.join(',');
+    }
     $('uyari').textContent = 'Sorular hazırlanıyor…';
-    var anahtar = $('sinif').value + ':' + seciliHaftalar().join(',');
-    var soz = (!yenidenKur && havuz && son === anahtar) ? Promise.resolve(havuz) : havuzKur().then(function (h) { havuz = h; son = anahtar; return h; });
-    soz.then(function () { var secim = sec(); if (secim) kagitCiz(secim); })
-      .catch(function () { $('uyari').textContent = 'Sorular yüklenemedi. Bağlantını kontrol et.'; });
+    var soz = (!yenidenKur && havuzListe && havuzAnahtar === anahtar) ? Promise.resolve(havuzListe) : havuzTopla(s, haftalar).then(function (l) { havuzListe = l; havuzAnahtar = anahtar; return l; });
+    soz.then(function (l) {
+      var secim;
+      if (mod === 'meb') {
+        var r = secMeb(l, t, si);
+        secim = r.secim;
+        var ek = r.eksik.filter(function (k, i, a) { return a.indexOf(k) === i; });
+        $('uyari').textContent = ek.length ? 'Şu öğrenme çıktıları için yeterli soru bulunamadı: ' + ek.join(', ') + '.' : '';
+        if (!secim.length) return;
+      } else {
+        secim = secSerbest(l);
+        if (!secim) return;
+      }
+      son = { mod: mod, s: s, d: d, y: y, si: si, secim: secim };
+      kagitCiz(false);
+    }).catch(function () { $('uyari').textContent = 'Sorular yüklenemedi. Bağlantını kontrol et.'; });
   }
   $('olustur').onclick = function () { olustur(true); };
   $('karistir').onclick = function () { olustur(false); };
@@ -266,7 +473,9 @@ body{background:#EDE7E1}
 
   // açılışta haftaya göre dönem/yazılı tahmini
   if (h0) { $('donem').value = h0 >= 19 ? '2' : '1'; $('sinav').value = (h0 >= 19 ? h0 - 18 : h0) > 9 ? '2' : '1'; }
+  modAyarla(mod, false);
   konulariCiz();
+  senaryoCiz();
 })();
 </script>
 </body>

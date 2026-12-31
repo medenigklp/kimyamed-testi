@@ -11,7 +11,7 @@ import json, re, sys, pathlib
 RESMI = json.load(open(sys.argv[1], encoding='utf-8'))['ANADOLU']
 DEPO = pathlib.Path(sys.argv[2])
 
-M9 = {1: '9-modul-1-kimya-hayattir', 2: '9-modul-2-atom-teorileri', 3: '9-modul-3-orbitaller', 4: '9-modul-4-periyodik-tablo',
+M9 = {1: '9-modul-1-kimya-hayattir', 2: '9-modul-2-atom-teorileri', 3: '9-modul-3-orbitaller', 4: '9-modul-4-periyodik-tablo', 5: '9-modul-5-guclu-etkilesimler',
       6: '9-modul-6-molekul-polarligi', 7: '9-modul-7-molekuller-arasi-etkilesimler', 8: '9-modul-8-katilarin-ozellikleri',
       9: '9-modul-9-nanoparcaciklar'}
 M10 = {1: '10-modul-1-tepkime-turleri', 2: '10-modul-2-mol', 3: '10-modul-3-stokiyometri', 4: '10-modul-4-gazlar',
@@ -34,12 +34,12 @@ E9 = {
  9: ('İyon oluşumu', [K(M9, 4, 5)]),
  10: ('Atom ve iyon yarıçapı', [K(M9, 4, 6)]),
  11: ('İyonlaşma enerjisi ve elektronegatiflik', [K(M9, 4, 7)]),
- 12: ('Metalik bağ', []),
- 13: ('İyonik bağ', []),
- 14: ('İyonik bileşikler ve formüller', []),
- 15: ('Kovalent bağ', []),
- 16: ('Apolar ve polar kovalent bağ', []),
- 17: ('Lewis nokta yapısı', []),
+ 12: ('Metalik bağ', [K(M9, 5, 1)]),
+ 13: ('İyonik bağ', [K(M9, 5, 2)]),
+ 14: ('İyonik bileşikler ve formüller', [K(M9, 5, 3)]),
+ 15: ('Kovalent bağ', [K(M9, 5, 4)]),
+ 16: ('Apolar ve polar kovalent bağ', [K(M9, 5, 5)]),
+ 17: ('Lewis nokta yapısı', [K(M9, 5, 6)]),
  19: ('Molekül polarlığı', [K(M9, 6, 1)]),
  20: ('Bileşiklerin adlandırılması', [K(M9, 6, 2, 3)]),
  21: ('Moleküller arası etkileşimler: dipol-dipol ve iyon-dipol', [K(M9, 7, 1, 2)]),
