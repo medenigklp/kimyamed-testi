@@ -480,7 +480,7 @@
         return '<div class="ornek" data-ornek="' + i + '"><div class="ob">Örnek ' + (i + 1) + '</div><div class="soru-metin">' + B(o.m) + '</div>' + (o.mt ? '<div class="tr">' + B(o.mt) + '</div>' : '') +
           '<ol class="adimlar">' + o.a.map(function (x) { return '<li class="kapali">' + CF(x) + '</li>'; }).join('') + '</ol>' +
           (o.c ? '<div class="sonuc-cevap gizli">' + B(o.c) + '</div>' : '') +
-          '<div class="satir" style="margin-top:10px"><button class="dugme kucuk" data-adim>Sonraki adım</button><button class="dugme kucuk" data-hepsi>Çözümün tamamı</button></div></div>';
+          '<div class="satir" style="margin-top:10px"><button class="dugme kucuk" data-adim>Sonraki adım</button><button class="dugme kucuk" data-hepsi>Çözümün tamamı</button><button class="dugme kucuk" data-kapat hidden>Çözümü kapat</button></div></div>';
       }).join('') + '</section>';
     }
     if (k.kartlar && k.kartlar.length) {
@@ -501,13 +501,29 @@
       a.addEventListener('click', function (e) { e.preventDefault(); var t = document.getElementById(a.dataset.kaydir); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 110, behavior: 'smooth' }); });
     });
     $$('.ornek', KOKEL).forEach(function (o) {
+      // Adım adım aç; çözümün bir kısmı ya da tamamı açıkken "Çözümü kapat" görünür ve hepsini yeniden gizler.
+      var bAdim = $('[data-adim]', o), bHepsi = $('[data-hepsi]', o), bKapat = $('[data-kapat]', o), cv = $('.sonuc-cevap', o);
+      function durum() {
+        var lis = $$('.adimlar > li', o), acik = lis.filter(function (li) { return !li.classList.contains('kapali'); }).length, tamam = acik === lis.length;
+        if (cv) cv.classList.toggle('gizli', !tamam);
+        bAdim.hidden = tamam; bHepsi.hidden = tamam; bKapat.hidden = acik === 0;
+      }
       function ac(hepsi) {
         var kapali = $$('li.kapali', o);
         (hepsi ? kapali : kapali.slice(0, 1)).forEach(function (li) { li.classList.remove('kapali'); });
-        if ($$('li.kapali', o).length === 0) { var c = $('.sonuc-cevap', o); if (c) c.classList.remove('gizli'); $$('button', o).forEach(function (b) { b.disabled = true; }); }
+        durum();
+        if (hepsi || !$$('li.kapali', o).length) bKapat.focus({ preventScroll: true });
       }
-      $('[data-adim]', o).addEventListener('click', function () { ac(false); });
-      $('[data-hepsi]', o).addEventListener('click', function () { ac(true); });
+      function kapat() {
+        $$('.adimlar > li', o).forEach(function (li) { li.classList.add('kapali'); });
+        durum();
+        bAdim.focus({ preventScroll: true });
+        var r = o.getBoundingClientRect(), ust = (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--ust-h'), 10) || 57) + 52;
+        if (r.top < ust) window.scrollTo({ top: r.top + window.scrollY - ust - 8, behavior: 'smooth' });
+      }
+      bAdim.addEventListener('click', function () { ac(false); });
+      bHepsi.addEventListener('click', function () { ac(true); });
+      bKapat.addEventListener('click', kapat);
     });
     $$('[data-coz]', KOKEL).forEach(function (b) {
       b.addEventListener('click', function () {

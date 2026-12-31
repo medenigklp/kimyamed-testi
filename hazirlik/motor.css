@@ -16,11 +16,12 @@ a{color:var(--vurgu)}
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
 sub,sup{font-size:.72em;line-height:0}
-.kes{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15;font-size:.95em}
+.kes{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;vertical-align:middle;margin:0 .15em;line-height:1.15;font-size:.95em}
 .kes .ky{padding:0 .2em .08em}
 .kes .ka{padding:.08em .2em 0;border-top:1.4px solid currentColor}
 .cd{display:inline-block;position:relative;top:.05em;margin:0 .06em}
 .gizli{display:none!important}
+[hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* Üst çubuk */
