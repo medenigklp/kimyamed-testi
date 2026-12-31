@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF8F5">
+<title>Hazırlık Merkezi</title>
+<meta name="description" content="ÖABT Kimya, Kimya Olimpiyatı, Üniversite Kimyası ve IB Kimya için konu özetleri, tekrar kartları, soru bankası ve süreli denemeler.">
+<link rel="stylesheet" href="motor.css?v=1">
+</head>
+<body>
+<header class="ust"><div class="ust-ic"><a class="marka" id="marka" href="../index.html"><span>kimya<b>med</b></span></a><span class="yol">Hazırlık Merkezi</span></div></header>
+<main>
+  <div class="bas"><div>
+    <div class="ust-etiket">Hazırlık Merkezi</div>
+    <h1>Sınava ve derse tek yerden hazırlan</h1>
+    <p class="alt">Konu özetleri, aralıklı tekrar kartları, sınırsız hesap sorusu üretimi, gerçek sınav biçiminde süreli denemeler ve alan alan gelişim takibi. Hepsi ücretsiz; üyelik gerekmez, ilerlemen bu cihazda saklanır.</p>
+  </div></div>
+  <div class="izgara-2" id="paketler"></div>
+  <h2>Nasıl çalışır?</h2>
+  <div class="izgara">
+    <div class="kart"><h3 style="margin-top:0">Konu</h3><p class="alt" style="margin:0">Madde madde özet, formüller, dikkat edilecekler ve adım adım açılan çözümlü örnekler.</p></div>
+    <div class="kart"><h3 style="margin-top:0">Tekrar</h3><p class="alt" style="margin:0">Kartlar aralıklı tekrarla döner: zorlandığın bilgi sık, bildiğin seyrek gelir.</p></div>
+    <div class="kart"><h3 style="margin-top:0">Soru</h3><p class="alt" style="margin:0">Hazır sorular ve her seferinde yeni sayılarla üretilen hesap soruları; çalışma ya da sınav modunda.</p></div>
+    <div class="kart"><h3 style="margin-top:0">Deneme</h3><p class="alt" style="margin:0">Gerçek soru sayısı, süre ve alan dağılımı. Bitince net, alan analizi ve soru soru çözüm.</p></div>
+  </div>
+</main>
+<footer class="alt-bilgi">Hazırlayan: Medeni Gökalp · Sınav bilgileri resmî kılavuzlardan alınmıştır; sınav kurumlarıyla bağlantılı değildir.</footer>
+<script>
+(function () {
+  var ronya = /\/ronya\//i.test(location.pathname);
+  if (ronya) document.getElementById('marka').innerHTML = '<span>Ronya <b>Kimya</b></span>';
+  var depo = {};
+  try { depo = JSON.parse(localStorage.getItem('hazirlik.v1') || '{}') || {}; } catch (e) { }
+  var paketler = [
+    { id: 'oabt', ad: 'ÖABT Kimya', ust: 'Öğretmenlik Alan Bilgisi Testi', alt: '2027 ÖABT 9 Mayıs 2027 Pazar. 50 soru, 90 dakika; Temel, Analitik, Anorganik, Organik ve Fizikokimya.', hazir: true },
+    { id: 'olimpiyat', ad: 'Kimya Olimpiyatı', ust: 'TÜBİTAK 1. ve 2. aşama · IChO', alt: '21 konu, 1. aşama biçiminde provalar (32 soru, 100 dk), puanlamalı yazılı provalar, resmî kitapçıklarla süreli çalışma ve 12 haftalık madalya programı.', hazir: true, deneme: 'prova' },
+    { id: 'universite', ad: 'Üniversite Kimyası', ust: 'Vize · final · bütünleme', alt: '12 ders, 53 konu: ders denemeleri, 60 dakikalık klasik sınav provaları (model çözüm ve puanlama ölçütüyle) ve Türkçe–İngilizce terim sözlüğü.', hazir: true },
+    { id: 'ib', ad: 'IB Kimya', ust: 'Diploma Programme · SL ve HL', alt: 'Structure ve Reactivity: İngilizce anlatım ve tek dokunuşla Türkçesi, SL/HL süzgeci, Paper 1A provaları, puanlamalı Paper 1B ve Paper 2 provaları, komut terimleri sözlüğü.', hazir: true, deneme: 'prova' },
+    { id: 'tus', ad: 'Tıp ve TUS', ust: 'Temel ve klinik bilimler', alt: 'Kurul provaları ve TUS denemeleri.', hazir: false }
+  ];
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var h = '';
+  paketler.forEach(function (p) {
+    var biten = 0, cozulen = 0;
+    Object.keys(depo.deneme || {}).forEach(function (k) { if (k.indexOf(p.id + '-') === 0 && depo.deneme[k].bitti) biten++; });
+    var etiket = p.hazir ? '<span class="rozet vurgu">Açık</span>' : '<span class="rozet">Hazırlanıyor</span>';
+    var ic = '<div class="satir"><span class="ust-etiket">' + esc(p.ust) + '</span><span class="bosluk"></span>' + etiket + '</div><h2>' + esc(p.ad) + '</h2><p class="alt" style="margin:0">' + esc(p.alt) + '</p>' +
+      (p.hazir && biten ? '<div class="say"><span><b>' + biten + '</b> ' + (p.deneme || 'deneme') + ' bitti</span></div>' : '');
+    h += p.hazir ? '<a class="kart paket-kart" data-paket="' + p.id + '" href="paket.html?p=' + p.id + '">' + ic + '</a>' : '<div class="kart paket-kart yakinda" data-paket="' + p.id + '">' + ic + '</div>';
+  });
+  document.getElementById('paketler').innerHTML = h;
+})();
+</script>
+</body>
+</html>
