@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Difüzyon tüpü · Graham yasası · kimyamed</title>
+<style>
+:root{--turuncu:#F85300;--murekkep:#14110F;--gri:#5C554F;--cizgi:#E7E0D9;--kagit:#FBF8F5;--krem:#F3EEE9;--mavi:#0B5C8A;--mor:#7A3E8C;--yesil:#1B6B4A}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--kagit);color:var(--murekkep);font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;display:flex;flex-direction:column;min-height:100%}
+header{padding:12px 16px 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+header h1{font-size:clamp(17px,2.6vw,24px);margin:0;letter-spacing:-.02em}
+header span{font-size:13px;color:var(--gri)}
+.sahne{position:relative;flex:1;min-height:220px;margin:0 12px;border:1px solid var(--cizgi);border-radius:16px;background:#fff;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.panel{padding:10px 14px 14px;display:grid;gap:10px}
+.satir{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label{font-size:14px;font-weight:700;color:var(--gri);display:flex;align-items:center;gap:8px}
+select{font:inherit;font-weight:700;padding:8px 10px;border-radius:10px;border:1px solid var(--cizgi);background:#fff;color:var(--murekkep)}
+button{font:inherit;font-weight:800;border-radius:12px;border:1px solid var(--cizgi);background:#fff;padding:10px 16px;cursor:pointer}
+button.ana{background:var(--turuncu);border-color:var(--turuncu);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.sonuc{font-size:15px;line-height:1.5;background:var(--krem);border-radius:12px;padding:10px 12px;min-height:44px}
+.sonuc b{color:var(--turuncu)}
+.formul{font-family:"SFMono-Regular",Consolas,Menlo,monospace;font-size:14px;background:#fff;border:1px solid var(--cizgi);border-radius:8px;padding:1px 6px;white-space:nowrap}
+.gorev{font-size:15px;font-weight:700;color:var(--mavi)}
+@media (min-width:900px){.panel{grid-template-columns:1fr 1fr}.sonuc{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><h1 id="baslik">Difüzyon tüpü</h1><span>Aynı anda bırakılan iki gaz tüpün içinde nerede karşılaşır?</span></header>
+<div class="sahne"><canvas id="c" aria-label="Difüzyon tüpü canlandırması" role="img"></canvas></div>
+<div class="panel">
+  <div class="satir">
+    <label>Sol uç <select id="gazA"></select></label>
+    <label>Sağ uç <select id="gazB"></select></label>
+  </div>
+  <div class="satir">
+    <button class="ana" id="basla" type="button">Başlat</button>
+    <button id="sifirla" type="button">Sıfırla</button>
+    <button id="yeni" type="button" hidden>Yeni deney</button>
+    <span class="gorev" id="gorevMetni"></span>
+  </div>
+  <div class="sonuc" id="sonuc" aria-live="polite"></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var GAZ_A = [['NH₃', 17, 'amonyak'], ['H₂', 2, 'hidrojen'], ['He', 4, 'helyum'], ['CH₄', 16, 'metan'], ['N₂', 28, 'azot'], ['O₂', 32, 'oksijen']];
+  var GAZ_B = [['HCl', 36.5, 'hidrojen klorür'], ['HBr', 81, 'hidrojen bromür'], ['HI', 128, 'hidrojen iyodür'], ['CO₂', 44, 'karbon dioksit'], ['SO₂', 64, 'kükürt dioksit'], ['Cl₂', 71, 'klor']];
+  var ASIT = { 'HCl': 'NH₄Cl', 'HBr': 'NH₄Br', 'HI': 'NH₄I' };
+  var L = 100; // cm
+  var gorev = new URLSearchParams(location.search).get('gorev') === 'tahmin';
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('c'), cx = cv.getContext('2d');
+  var selA = $('gazA'), selB = $('gazB');
+  GAZ_A.forEach(function (g, i) { selA.add(new Option(g[0] + ' (' + g[1] + ' g/mol)', i)); });
+  GAZ_B.forEach(function (g, i) { selB.add(new Option(g[0] + ' (' + g[1] + ' g/mol)', i)); });
+
+  var W = 0, Hh = 0, dpr = 1;
+  function boyut() {
+    var r = cv.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; Hh = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); ciz();
+  }
+  window.addEventListener('resize', boyut);
+
+  var durum = { t: 0, calisiyor: false, bitti: false, tahmin: null, surukle: false, parcA: [], parcB: [] };
+  function gazlar() { return { A: GAZ_A[selA.value], B: GAZ_B[selB.value] }; }
+  function bulusma() { var g = gazlar(); var a = 1 / Math.sqrt(g.A[1]), b = 1 / Math.sqrt(g.B[1]); return L * a / (a + b); }
+  function tup() { var m = Math.max(30, W * 0.06); return { x0: m, x1: W - m, y: Hh * 0.5, h: Math.min(64, Math.max(34, Hh * 0.22)) }; }
+  function cmX(cm) { var t = tup(); return t.x0 + (t.x1 - t.x0) * cm / L; }
+  function xCm(x) { var t = tup(); return Math.max(0, Math.min(L, (x - t.x0) / (t.x1 - t.x0) * L)); }
+
+  function parcaciklar() {
+    durum.parcA = []; durum.parcB = [];
+    for (var i = 0; i < 260; i++) { durum.parcA.push({ r: Math.random(), y: Math.random(), f: Math.random() * 6.28 }); durum.parcB.push({ r: Math.random(), y: Math.random(), f: Math.random() * 6.28 }); }
+  }
+  parcaciklar();
+
+  function sifirla() {
+    durum.t = 0; durum.calisiyor = false; durum.bitti = false;
+    $('basla').disabled = false; selA.disabled = selB.disabled = false;
+    if (gorev) { durum.tahmin = null; $('gorevMetni').textContent = 'Önce tüpe dokunarak tahminini işaretle.'; $('basla').disabled = true; }
+    $('sonuc').innerHTML = gorev ? 'Halka (karşılaşma noktası) sol uçtan kaç cm uzakta oluşur? Tüpün üstüne dokun ya da sürükle.' : 'Gazları seç ve <b>Başlat</b>’a dokun.';
+    ciz();
+  }
+
+  var son = 0;
+  function dongu(z) {
+    if (!durum.calisiyor) return;
+    var dt = Math.min(0.05, (z - son) / 1000 || 0.016); son = z;
+    durum.t += dt;
+    var x = bulusma(), sure = 5.5; // saniyede karşılaşma
+    if (durum.t >= sure) { durum.t = sure; durum.calisiyor = false; durum.bitti = true; bitir(); }
+    ciz();
+    if (durum.calisiyor) requestAnimationFrame(dongu);
+  }
+  function baslat() {
+    if (durum.calisiyor) return;
+    if (durum.bitti) { durum.t = 0; durum.bitti = false; }
+    durum.calisiyor = true; son = performance.now(); $('basla').disabled = true; selA.disabled = selB.disabled = true;
+    $('gorevMetni').textContent = '';
+    requestAnimationFrame(dongu);
+  }
+  function yaz(n, b) { return n.toFixed(b === undefined ? 1 : b).replace('.', ','); }
+  function bitir() {
+    var g = gazlar(), x = bulusma(), oran = Math.sqrt(g.B[1] / g.A[1]);
+    var urun = g.A[0] === 'NH₃' && ASIT[g.B[0]];
+    var s = (urun ? 'Beyaz <b>' + urun + '</b> halkası' : 'Gazlar') + ' sol uçtan <b>' + yaz(x) + ' cm</b> uzakta ' + (urun ? 'oluştu' : 'karşılaştı') + '. ' +
+      'Hızlar oranı <span class="formul">v<sub>' + g.A[0] + '</sub> / v<sub>' + g.B[0] + '</sub> = √(' + g.B[1].toString().replace('.', ',') + ' / ' + g.A[1] + ') ≈ ' + yaz(oran, 2) + '</span>. ' +
+      'Hafif gaz daha hızlı yayıldığı için karşılaşma noktası <b>ağır gazın ucuna yakın</b>dır.';
+    if (gorev && durum.tahmin != null) {
+      var fark = Math.abs(durum.tahmin - x);
+      s = 'Tahminin: <b>' + yaz(durum.tahmin) + ' cm</b> · ölçülen: <b>' + yaz(x) + ' cm</b> · fark ' + yaz(fark) + ' cm. ' + (fark < 4 ? 'Harika tahmin! ' : fark < 10 ? 'Yaklaştın. ' : 'Hafif gazın daha hızlı olduğunu hesaba kat. ') + s;
+      $('yeni').hidden = false;
+    }
+    $('sonuc').innerHTML = s;
+    $('basla').disabled = false; $('basla').textContent = 'Yeniden oynat';
+  }
+
+  function ciz() {
+    if (!W) return;
+    cx.clearRect(0, 0, W, Hh);
+    var t = tup(), g = gazlar(), x = bulusma();
+    var ilerleme = Math.min(1, durum.t / 5.5);
+    var onA = x * ilerleme, onB = L - (L - x) * ilerleme;
+    // cetvel
+    cx.fillStyle = '#8C847D'; cx.font = '600 11px system-ui, sans-serif'; cx.textAlign = 'center';
+    for (var c = 0; c <= L; c += 10) {
+      var px = cmX(c);
+      cx.fillRect(px, t.y + t.h / 2 + 10, 1, c % 50 === 0 ? 10 : 6);
+      if (c % 20 === 0 || W > 700) cx.fillText(c, px, t.y + t.h / 2 + 32);
+    }
+    cx.fillText('cm', cmX(L) + 16, t.y + t.h / 2 + 32);
+    // tüp
+    var r = t.h / 2;
+    cx.fillStyle = 'rgba(11,92,138,.05)'; cx.strokeStyle = '#9DB8C9'; cx.lineWidth = 2;
+    yuvarlak(t.x0 - 8, t.y - r, t.x1 - t.x0 + 16, t.h, r); cx.fill(); cx.stroke();
+    // parçacıklar
+    function bulut(liste, renk, sol, on) {
+      cx.fillStyle = renk;
+      liste.forEach(function (p, i) {
+        var pos = sol ? on * (1 - p.r * p.r) : on + (L - on) * (p.r * p.r);
+        var titre = Math.sin(durum.t * 9 + p.f) * 0.6;
+        var px = cmX(pos + titre), py = t.y - r + 6 + p.y * (t.h - 12);
+        cx.beginPath(); cx.arc(px, py, 2.6, 0, 6.283); cx.fill();
+      });
+    }
+    if (durum.t > 0) { bulut(durum.parcA, 'rgba(248,83,0,.78)', true, onA); bulut(durum.parcB, 'rgba(122,62,140,.78)', false, onB); }
+    // pamuk tıkaçlar
+    [[t.x0 - 6, 'rgba(248,83,0,.9)'], [t.x1 + 6, 'rgba(122,62,140,.9)']].forEach(function (u) {
+      cx.fillStyle = '#F3EEE9'; cx.strokeStyle = '#D8CEC4';
+      cx.beginPath(); cx.ellipse(u[0], t.y, 10, r - 2, 0, 0, 6.283); cx.fill(); cx.stroke();
+      cx.fillStyle = u[1]; cx.beginPath(); cx.arc(u[0], t.y, 4, 0, 6.283); cx.fill();
+    });
+    // etiketler
+    cx.font = '800 15px system-ui, sans-serif'; cx.textAlign = 'left'; cx.fillStyle = '#F85300';
+    cx.fillText(g.A[0] + ' (' + g.A[1] + ')', t.x0 - 8, t.y - r - 14);
+    cx.textAlign = 'right'; cx.fillStyle = '#7A3E8C';
+    cx.fillText(g.B[0] + ' (' + String(g.B[1]).replace('.', ',') + ')', t.x1 + 8, t.y - r - 14);
+    // halka
+    if (durum.bitti) {
+      var hx = cmX(x), urun = g.A[0] === 'NH₃' && ASIT[g.B[0]];
+      cx.fillStyle = urun ? 'rgba(255,255,255,.96)' : 'rgba(27,107,74,.18)';
+      cx.strokeStyle = urun ? '#B9AFA5' : '#1B6B4A'; cx.lineWidth = 2;
+      cx.beginPath(); cx.ellipse(hx, t.y, 9, r - 3, 0, 0, 6.283); cx.fill(); cx.stroke();
+      cx.fillStyle = '#14110F'; cx.textAlign = 'center'; cx.font = '800 14px system-ui, sans-serif';
+      cx.fillText((urun ? urun + ' · ' : '') + yaz(x) + ' cm', hx, t.y + r + 56);
+    }
+    // tahmin işareti
+    if (gorev && durum.tahmin != null) {
+      var tx = cmX(durum.tahmin);
+      cx.strokeStyle = '#0B5C8A'; cx.lineWidth = 2; cx.setLineDash([5, 4]);
+      cx.beginPath(); cx.moveTo(tx, t.y - r - 30); cx.lineTo(tx, t.y + r + 4); cx.stroke(); cx.setLineDash([]);
+      cx.fillStyle = '#0B5C8A'; cx.textAlign = 'center'; cx.font = '800 13px system-ui, sans-serif';
+      cx.fillText('Tahmin: ' + yaz(durum.tahmin) + ' cm', tx, t.y - r - 36);
+    }
+  }
+  function yuvarlak(x, y, w, h, r) {
+    cx.beginPath(); cx.moveTo(x + r, y); cx.lineTo(x + w - r, y); cx.arc(x + w - r, y + r, r, -1.5708, 1.5708);
+    cx.lineTo(x + r, y + h); cx.arc(x + r, y + r, r, 1.5708, 4.7124); cx.closePath();
+  }
+
+  // tahmin: dokun / sürükle
+  function tahminAyarla(e) {
+    if (!gorev || durum.calisiyor || durum.bitti) return;
+    var r = cv.getBoundingClientRect(), px = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+    durum.tahmin = Math.round(xCm(px) * 2) / 2;
+    $('basla').disabled = false; $('gorevMetni').textContent = 'Tahmin işaretlendi. Deneyi başlat.';
+    ciz();
+  }
+  cv.addEventListener('pointerdown', function (e) { durum.surukle = true; tahminAyarla(e); });
+  cv.addEventListener('pointermove', function (e) { if (durum.surukle) tahminAyarla(e); });
+  window.addEventListener('pointerup', function () { durum.surukle = false; });
+
+  $('basla').addEventListener('click', baslat);
+  $('sifirla').addEventListener('click', function () { $('basla').textContent = 'Başlat'; $('yeni').hidden = true; sifirla(); });
+  $('yeni').addEventListener('click', function () {
+    selA.value = 0; selB.value = (parseInt(selB.value, 10) + 1) % 3; parcaciklar();
+    $('yeni').hidden = true; $('basla').textContent = 'Başlat'; sifirla();
+  });
+  [selA, selB].forEach(function (s) { s.addEventListener('change', function () { parcaciklar(); sifirla(); }); });
+  if (gorev) $('baslik').textContent = 'Halka nerede oluşur?';
+  boyut(); sifirla();
+})();
+</script>
+</body>
+</html>

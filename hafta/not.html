@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ders notu · kimyamed</title>
+<link rel="icon" href="../logo.png">
+<link rel="stylesheet" href="hafta.css">
+<style>
+body{background:#EDE7E1}
+.arac{position:sticky;top:0;z-index:10;background:rgba(251,248,245,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--cizgi)}
+.arac-ic{max-width:900px;margin:0 auto;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.arac .rol{margin-left:0}
+.arac .bosluk{flex:1}
+.sayfa{width:210mm;max-width:calc(100vw - 16px);min-height:297mm;margin:18px auto;background:#fff;box-shadow:0 10px 40px rgba(20,17,15,.12);padding:16mm 15mm;position:relative;overflow:hidden}
+.filigran{position:absolute;left:50%;top:50%;width:62%;transform:translate(-50%,-50%);opacity:.05;pointer-events:none}
+.not-ust{display:flex;align-items:center;gap:12px;border-bottom:2.5px solid var(--turuncu);padding-bottom:8px;margin-bottom:6px}
+.not-ust img{width:34px;height:34px}
+.not-ust .marka-y{font-weight:800;font-size:17px;letter-spacing:-.02em}
+.not-ust .marka-y b{color:var(--turuncu)}
+.not-ust .sag{margin-left:auto;text-align:right;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gri)}
+h1.not-baslik{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin:14px 0 6px}
+.not-cikti{font-size:12.5px;color:var(--mavi);margin:0 0 14px}
+.not-cikti code{font-family:"SFMono-Regular",Consolas,Menlo,monospace;font-weight:700;margin-right:6px}
+.not .icerik{font-size:11.5pt;line-height:1.62}
+.not .icerik h2.bolum{font-size:17px;margin:0 0 8px;color:var(--murekkep)}
+.not .icerik h2.bolum span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--turuncu)}
+.not .kart{background:transparent;padding:6px 0 6px 12px;border:0;border-left:3px solid var(--turuncu);border-radius:0;margin:12px 0}
+.not .tuzak{border-left-color:#C7381A}
+.not .gunluk{border-left-color:var(--yesil)}
+.not .blokform{background:transparent;border:0;border-left:3px solid var(--turuncu);border-radius:0}
+.not figure{border:0;padding:0}
+.bolum-ara{height:0}
+.ornekler{display:grid;grid-template-columns:1fr 1fr;gap:8mm 8mm}
+.ornekler .soru{border:0;border-radius:0;margin:0;overflow:visible;break-inside:avoid}
+.ornekler .soru .ust-serit{background:transparent;border:0;padding:0 0 4px}
+.ornekler .soru .numara::before{content:"ÖRNEK "}
+.ornekler .soru .numara{color:var(--turuncu);font-size:11px}
+.ornekler .soru .numara-gizli{display:none}
+.ornekler .soru .govde{padding:0;font-size:10.5pt}
+.ornekler .soru .seviye{display:none}
+.ornekler .cozum summary{display:none}
+.ornekler .cozum{border-top:1px dashed var(--cizgi)}
+.cozum-alani{min-height:46mm}
+.kisim{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--turuncu);margin:0 0 6px}
+.kisim-baslik{font-size:19px;margin:0 0 12px}
+.kendini{counter-reset:k;list-style:none;padding:0;margin:0}
+.kendini li{counter-increment:k;position:relative;padding-left:26px;margin:0 0 9mm;break-inside:avoid;font-size:10.8pt}
+.kendini li::before{content:counter(k)".";position:absolute;left:0;font-weight:800;color:var(--turuncu)}
+.kendini .tip{display:none}
+.kendini details{display:none}
+.anahtar{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:10pt;border-top:1px solid var(--cizgi);padding-top:8px}
+.anahtar span b{color:var(--turuncu);margin-right:4px}
+.not-alt{position:absolute;left:15mm;right:15mm;bottom:8mm;display:flex;justify-content:space-between;font-size:9.5px;color:var(--gri-acik)}
+.ogretmen-surum .cozum-alani{min-height:0}
+@media print{
+  @page{size:A4;margin:14mm 14mm 15mm}
+  body{background:#fff}
+  .arac{display:none}
+  .sayfa{width:auto;max-width:none;min-height:0;margin:0;padding:0;box-shadow:none;overflow:visible;page-break-after:always;break-after:page}
+  .sayfa:last-child{page-break-after:auto;break-after:auto}
+  .filigran{position:fixed;top:50%;left:50%;width:118mm;transform:translate(-50%,-50%)}
+  .not-alt{display:none}
+  a{text-decoration:none;color:inherit}
+}
+@media (max-width:760px){.sayfa{padding:8mm 6mm;min-height:0}.ornekler{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="arac">
+  <div class="arac-ic">
+    <a class="dg" id="geri" href="index.html">‹ Haftaya dön</a>
+    <div class="rol" role="group" aria-label="Sürüm">
+      <button type="button" data-v="ogrenci">Öğrenci</button>
+      <button type="button" data-v="ogretmen">Öğretmen</button>
+    </div>
+    <span class="bosluk"></span>
+    <button type="button" class="dg ana-dg" id="yazdir">Yazdır / PDF kaydet</button>
+  </div>
+</div>
+<div id="kok"><div class="sayfa"><p class="yukleniyor">Ders notu hazırlanıyor…</p></div></div>
+<script src="veri/plan.js"></script>
+<script src="ortak.js"></script>
+<script>
+(function () {
+  'use strict';
+  var H = window.HAFTA, el = H.el;
+  var s = H.parametre('s') || '10', no = parseInt(H.parametre('h'), 10) || 1;
+  var surum = H.parametre('v') || (H.tercih.al('rol', 'ogretmen') === 'ogrenci' ? 'ogrenci' : 'ogrenci');
+  var hf = H.haftaNo(no), sp = H.sinifPlan(s), p = H.haftaPlan(s, no);
+  document.getElementById('geri').href = 'index.html?s=' + s + '&h=' + no;
+  document.getElementById('yazdir').onclick = function () { window.print(); };
+  var veri = null;
+
+  function rolDugmeleri() {
+    document.querySelectorAll('.rol button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.v === surum));
+      b.onclick = function () { surum = b.dataset.v; rolDugmeleri(); ciz(); };
+    });
+  }
+  function yeniSayfa(kok) {
+    var sy = el('div', { class: 'sayfa not' + (surum === 'ogretmen' ? ' ogretmen-surum' : '') });
+    sy.appendChild(el('img', { class: 'filigran', src: '../logo.png', alt: '' }));
+    sy.appendChild(el('div', { class: 'not-alt' }, [el('span', null, 'kimyamed · Haftalık Dersler'), el('span', null, sp.ad + ' Kimya · ' + no + '. hafta')]));
+    kok.appendChild(sy);
+    return sy;
+  }
+  function baslik(sy) {
+    var u = el('div', { class: 'not-ust' }, [el('img', { src: '../logo.png', alt: '' }), el('span', { class: 'marka-y', html: 'kimya<b>med</b>' }),
+      el('span', { class: 'sag' }, sp.ad + ' Kimya · ' + no + '. Hafta' + (hf ? ' · ' + hf.metin : ''))]);
+    sy.appendChild(u);
+    sy.appendChild(el('h1', { class: 'not-baslik' }, p.konu));
+    if (p.cikti) {
+      var c = el('p', { class: 'not-cikti' });
+      p.cikti.forEach(function (kod, i) { if (i) c.appendChild(el('br')); c.appendChild(el('code', null, kod)); c.appendChild(document.createTextNode(H.ciktiMetni(kod))); });
+      sy.appendChild(c);
+    }
+  }
+
+  function ciz() {
+    var kok = document.getElementById('kok');
+    kok.innerHTML = '';
+    document.title = p.konu + ' · Ders notu · kimyamed';
+    var bolumler = veri.bolumler;
+    // konu sayfaları: her bölüm yeni sayfada başlar
+    bolumler.forEach(function (b, i) {
+      var sy = yeniSayfa(kok);
+      if (i === 0) baslik(sy);
+      var ic = el('div', { class: 'icerik' });
+      ic.appendChild(el('h2', { class: 'bolum' }, [el('span', null, 'Bölüm ' + b.no), b.baslik]));
+      b.bloklar.forEach(function (x) { ic.appendChild(x.cloneNode(true)); });
+      sy.appendChild(ic);
+    });
+    if (!bolumler.length) { var sy0 = yeniSayfa(kok); baslik(sy0); sy0.appendChild(el('p', { class: 'bos' }, 'Bu haftanın ders notu hazırlanıyor.')); return; }
+    // örnekler ve kendini dene son bölümün ardından akar (boş sayfa kalmaz)
+    var sonSayfa = kok.lastElementChild;
+    var sorular = [];
+    bolumler.forEach(function (b) { sorular = sorular.concat(b.sorular.filter(function (x) { return !H.coktanSecmeliMi(x); })); });
+    var secilen = sorular.slice(0, 4);
+    if (secilen.length) {
+      sonSayfa.appendChild(el('div', { class: 'kisim', style: 'margin-top:8mm;break-after:avoid' }, 'Örnekler'));
+      sonSayfa.appendChild(el('h2', { class: 'kisim-baslik', style: 'break-after:avoid' }, 'Birlikte çözelim'));
+      var grid = el('div', { class: 'ornekler icerik' });
+      secilen.forEach(function (x, i) {
+        var k = x.cloneNode(true);
+        var nm = k.querySelector('.numara'); if (nm) nm.textContent = String(i + 1);
+        var d = k.querySelector('details.cozum');
+        if (surum === 'ogretmen') { if (d) d.open = true; }
+        else { if (d) d.remove(); k.querySelector('.govde').appendChild(el('div', { class: 'cozum-alani' })); }
+        grid.appendChild(k);
+      });
+      sonSayfa.appendChild(grid);
+    }
+    // kendini dene + cevap anahtarı (yatay)
+    var kendin = [];
+    bolumler.forEach(function (b) { kendin = kendin.concat(b.kendin); });
+    kendin = kendin.slice(0, 10);
+    if (kendin.length) {
+      var sy3 = sonSayfa;
+      sy3.appendChild(el('div', { class: 'kisim', style: 'margin-top:8mm;break-after:avoid' }, 'Kendini dene'));
+      sy3.appendChild(el('h2', { class: 'kisim-baslik', style: 'break-after:avoid' }, kendin.length + ' soru'));
+      var ol = el('ol', { class: 'kendini' });
+      kendin.forEach(function (li) { ol.appendChild(li.cloneNode(true)); });
+      sy3.appendChild(ol);
+      var an = el('div', { class: 'anahtar' });
+      an.appendChild(el('strong', { style: 'width:100%;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gri)' }, 'Cevap anahtarı'));
+      kendin.forEach(function (li, i) {
+        var d = li.querySelector('details');
+        var metin = d ? (d.querySelector('b') || d.querySelector('p') || d).textContent.replace(/\s+/g, ' ').trim() : '';
+        if (metin.length > 60) metin = metin.slice(0, 58).replace(/\s\S*$/, '') + '…';
+        an.appendChild(el('span', null, [el('b', null, (i + 1) + '.'), metin]));
+      });
+      sy3.appendChild(an);
+    }
+  }
+
+  rolDugmeleri();
+  if (!p) { document.getElementById('kok').innerHTML = '<div class="sayfa"><p class="bos">Bu hafta için plan yok.</p></div>'; return; }
+  H.haftaIcerik(s, no).then(function (r) { veri = r; ciz(); }).catch(function () {
+    document.getElementById('kok').innerHTML = '<div class="sayfa"><p class="bos">Ders notu hazırlanamadı. Bağlantını kontrol edip sayfayı yenile.</p></div>';
+  });
+})();
+</script>
+</body>
+</html>
