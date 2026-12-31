@@ -2,12 +2,12 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kitapçık</title>
 <link rel="stylesheet" href="motor.css?v=1">
 <style>
 body{background:#E9E4DE}
-.arac{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--cizgi);padding:10px 16px}
+.arac{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--cizgi);padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
 .arac .ic{max-width:210mm;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .arac label{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:600}
 .arac input{width:18px;height:18px;accent-color:var(--vurgu)}
